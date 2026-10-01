@@ -17,12 +17,14 @@ export function MaterialPicker() {
   const { material, setMaterial } = useGame()
   const file = material?.type === 'file' ? material.file : null
   const topic = material?.type === 'topic' ? material.text : ''
+  const hasTopic = !!topic.trim()
   const error = materialError(material)
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     accept: ACCEPTED_FILES,
     maxSize: MAX_FILE_SIZE,
     multiple: false,
+    disabled: hasTopic,
     noClick: !!file,
     onDrop: (accepted, rejected) => {
       const dropped = accepted[0] ?? rejected[0]?.file
@@ -44,6 +46,7 @@ export function MaterialPicker() {
             ? 'border border-ink bg-ink text-white'
             : 'border-[1.5px] border-dashed border-line-dashed bg-surface text-ink',
           isDragActive && 'border-ink bg-slot',
+          hasTopic && 'cursor-not-allowed opacity-40',
         )}
       >
         <input {...getInputProps()} />
@@ -63,12 +66,18 @@ export function MaterialPicker() {
         <div className="h-px flex-1 bg-line" />
       </div>
 
-      <label className="flex min-h-[74px] cursor-text flex-col items-center justify-center gap-1.5 rounded-xl border border-line-2 bg-surface px-3.5 py-3">
+      <label
+        className={cn(
+          'flex min-h-[74px] cursor-text flex-col items-center justify-center gap-1.5 rounded-xl border border-line-2 bg-surface px-3.5 py-3 transition-opacity duration-250',
+          file && 'cursor-not-allowed opacity-40',
+        )}
+      >
         <span className="text-[15px] leading-[1.2] font-semibold">Type a topic or a URL</span>
         <Input
           value={topic}
           onChange={(e) => setMaterial({ type: 'topic', text: e.target.value })}
           maxLength={200}
+          disabled={!!file}
           placeholder="e.g. Cell biology, en.wikipedia.org/wiki/Mitosis"
           className="h-auto rounded-none border-0 bg-transparent p-0 text-center text-sm leading-[1.2] text-ink placeholder:text-faint focus-visible:ring-0 md:text-sm"
         />
