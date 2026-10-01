@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { type AnswerResult, submitAnswer } from '@/lib/api'
 import { randomBetween } from '@/lib/random'
-import { mockCheckAnswer } from '@/mocks/quiz'
-import type { Question } from '@/stores/game'
+import type { Quiz } from '@/stores/game'
 import { BATTLE_CONFIG, BOT_STRIKE_RANGE } from './config'
 
 export type Toast = { main: string; sub: string }
@@ -52,7 +52,8 @@ const initialState: BattleState = {
   exiting: false,
 }
 
-export function useBattle(questions: Question[], myName: string, rivalName: string) {
+export function useBattle(quiz: Quiz, myName: string, rivalName: string) {
+  const { questions } = quiz
   const [state, setState] = useState(initialState)
   const stateRef = useRef(initialState)
   const timers = useRef<number[]>([])
@@ -136,16 +137,33 @@ export function useBattle(questions: Question[], myName: string, rivalName: stri
     later(next, 2000)
   }
 
-  function pick(optionIndex: number) {
+  async function pick(optionIndex: number) {
+    const before = stateRef.current
+    if (before.locked || before.result) return
+    update({ locked: true, picked: optionIndex })
+
+    let answer: AnswerResult
+    try {
+      answer = await submitAnswer(
+        quiz.id,
+        quiz.token,
+        questions[before.questionIndex].id,
+        optionIndex,
+      )
+    } catch {
+      if (stateRef.current.result) return
+      update({ toast: { main: 'Connection error. No damage', sub: 'ROUND OVER' } })
+      later(next, 2000)
+      return
+    }
+
     const s = stateRef.current
-    if (s.locked || s.result) return
-    const question = questions[s.questionIndex]
-    const { correct, correctOptionIndex } = mockCheckAnswer(question.id, optionIndex)
+    if (s.result) return
+    const correctOptionIndex = answer.correct_option_index
+    const correct = optionIndex === correctOptionIndex
 
     if (!correct) {
       update({
-        locked: true,
-        picked: optionIndex,
         pickedCorrect: false,
         correctIndex: correctOptionIndex,
         toast: { main: 'Wrong answer. No damage', sub: 'RIVAL MAY STRIKE' },
@@ -159,8 +177,6 @@ export function useBattle(questions: Question[], myName: string, rivalName: stri
     const damage = baseDamage + Math.round((10 * Math.max(0, s.timeLeft)) / roundSeconds)
     const rivalHp = Math.max(0, s.rivalHp - damage)
     update({
-      locked: true,
-      picked: optionIndex,
       pickedCorrect: true,
       correctIndex: correctOptionIndex,
       rivalHp,
@@ -219,19 +235,6 @@ export function useBattle(questions: Question[], myName: string, rivalName: stri
     update({ result, locked: true, toast: null })
   }
 
-  function restart() {
-    clearAll()
-    update({
-      questionIndex: 0,
-      myHp: 100,
-      rivalHp: 100,
-      result: null,
-      correctCount: 0,
-      dealt: 0,
-    })
-    startRound()
-  }
-
   const onStart = useEffectEvent(startRound)
   const onStop = useEffectEvent(clearAll)
 
@@ -245,6 +248,5 @@ export function useBattle(questions: Question[], myName: string, rivalName: stri
     question: questions[state.questionIndex],
     total: questions.length,
     pick,
-    restart,
   }
 }

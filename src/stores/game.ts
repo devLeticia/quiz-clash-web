@@ -1,19 +1,62 @@
+import { z } from 'zod'
 import { create } from 'zustand'
 import { HEROES, rivalHeroIndex } from '@/features/heroes'
+import { isUrl, type Question } from '@/lib/api'
 
 export type Material = { type: 'file'; file: File } | { type: 'topic'; text: string }
 
 export type Mode = 'solo' | 'duel'
 
-export type Question = {
-  id: string
-  question: string
-  options: string[]
+export const MAX_FILE_SIZE = 20 * 1024 * 1024
+
+export const ACCEPTED_FILES = {
+  'application/pdf': ['.pdf'],
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['.docx'],
+  'application/vnd.openxmlformats-officedocument.presentationml.presentation': ['.pptx'],
+  'text/plain': ['.txt'],
+  'image/jpeg': ['.jpg', '.jpeg'],
+  'image/png': ['.png'],
+  'image/webp': ['.webp'],
+  'audio/mpeg': ['.mp3'],
+  'audio/wav': ['.wav'],
+  'audio/x-wav': ['.wav'],
+  'audio/mp4': ['.m4a'],
+  'audio/ogg': ['.ogg'],
 }
+
+const acceptedTypes = Object.keys(ACCEPTED_FILES)
+const acceptedExtensions = Object.values(ACCEPTED_FILES).flat()
+
+function isAcceptedFile(file: File) {
+  const extension = `.${file.name.split('.').pop()?.toLowerCase()}`
+  return acceptedTypes.includes(file.type) || acceptedExtensions.includes(extension)
+}
+
+const materialSchema = z.discriminatedUnion('type', [
+  z.object({
+    type: z.literal('file'),
+    file: z
+      .instanceof(File)
+      .refine((file) => file.size <= MAX_FILE_SIZE, 'File too large (max 20 MB)')
+      .refine(isAcceptedFile, 'Unsupported file type'),
+  }),
+  z.object({
+    type: z.literal('topic'),
+    text: z
+      .string()
+      .trim()
+      .max(200, 'Use at most 200 characters')
+      .refine(
+        (text) => isUrl(text) || (text.match(/[a-zA-ZÀ-ÿ]/g)?.length ?? 0) >= 3,
+        'Type at least 3 letters',
+      ),
+  }),
+])
 
 export type Quiz = {
   id: string
-  title: string
+  token: string
+  warning: string | null
   questions: Question[]
 }
 
@@ -57,8 +100,13 @@ export const useGame = create<GameState>((set) => ({
 }))
 
 export function hasMaterial(material: Material | null) {
-  if (!material) return false
-  return material.type === 'file' || material.text.trim().length > 1
+  return material !== null && materialSchema.safeParse(material).success
+}
+
+export function materialError(material: Material | null) {
+  if (!material || (material.type === 'topic' && !material.text.trim())) return null
+  const result = materialSchema.safeParse(material)
+  return result.success ? null : result.error.issues[0].message
 }
 
 export function usePlayers() {

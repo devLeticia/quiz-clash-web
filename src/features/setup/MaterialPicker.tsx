@@ -1,16 +1,7 @@
 import { cn } from 'cn'
 import { useDropzone } from 'react-dropzone'
 import { Input } from '@/components/ui/input'
-import { useGame } from '@/stores/game'
-
-const ACCEPT = {
-  'application/pdf': ['.pdf'],
-  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['.docx'],
-  'application/vnd.openxmlformats-officedocument.presentationml.presentation': ['.pptx'],
-  'text/plain': ['.txt'],
-  'audio/*': [],
-  'image/*': [],
-}
+import { ACCEPTED_FILES, MAX_FILE_SIZE, materialError, useGame } from '@/stores/game'
 
 function formatSize(bytes: number) {
   if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`
@@ -26,13 +17,16 @@ export function MaterialPicker() {
   const { material, setMaterial } = useGame()
   const file = material?.type === 'file' ? material.file : null
   const topic = material?.type === 'topic' ? material.text : ''
+  const error = materialError(material)
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
-    accept: ACCEPT,
+    accept: ACCEPTED_FILES,
+    maxSize: MAX_FILE_SIZE,
     multiple: false,
     noClick: !!file,
-    onDrop: (files) => {
-      if (files[0]) setMaterial({ type: 'file', file: files[0] })
+    onDrop: (accepted, rejected) => {
+      const dropped = accepted[0] ?? rejected[0]?.file
+      if (dropped) setMaterial({ type: 'file', file: dropped })
     },
   })
 
@@ -70,14 +64,17 @@ export function MaterialPicker() {
       </div>
 
       <label className="flex min-h-[74px] cursor-text flex-col items-center justify-center gap-1.5 rounded-xl border border-line-2 bg-surface px-3.5 py-3">
-        <span className="text-[15px] leading-[1.2] font-semibold">Type a topic</span>
+        <span className="text-[15px] leading-[1.2] font-semibold">Type a topic or a URL</span>
         <Input
           value={topic}
           onChange={(e) => setMaterial({ type: 'topic', text: e.target.value })}
-          placeholder="e.g. Cell biology, World War II"
+          maxLength={200}
+          placeholder="e.g. Cell biology, en.wikipedia.org/wiki/Mitosis"
           className="h-auto rounded-none border-0 bg-transparent p-0 text-center text-sm leading-[1.2] text-ink placeholder:text-faint focus-visible:ring-0 md:text-sm"
         />
       </label>
+
+      {error && <p className="text-center text-[13px] leading-[1.35] text-label-2">{error}</p>}
     </>
   )
 }

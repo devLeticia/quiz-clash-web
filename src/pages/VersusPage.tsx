@@ -67,6 +67,9 @@ export function VersusPage() {
       </div>
 
       <div className="flex flex-none flex-col gap-3 px-[22px] pb-[22px]">
+        {quiz?.warning && (
+          <p className="text-center text-[13px] leading-[1.35] text-label-2">{quiz.warning}</p>
+        )}
         <p className="text-center text-[13px] leading-[1.35] text-label-2">
           Answer right to strike. The faster you are, the harder you hit.
         </p>

@@ -13,7 +13,7 @@ export function BattlePage() {
   const navigate = useNavigate()
   const { quiz, roomCode, reset } = useGame()
   const { duel, myHero, rivalHero, myName, rivalName } = usePlayers()
-  const { state, question, total, pick, restart } = useBattle(quiz!.questions, myName, rivalName)
+  const { state, question, total, pick } = useBattle(quiz!, myName, rivalName)
 
   function newQuiz() {
     reset()
@@ -59,7 +59,7 @@ export function BattlePage() {
           correct={`${state.correctCount}/${state.questionIndex + 1}`}
           hpLeft={state.myHp}
           dealt={state.dealt}
-          onRematch={restart}
+          onRematch={() => navigate('/generating')}
           onNewQuiz={newQuiz}
         />
       )}

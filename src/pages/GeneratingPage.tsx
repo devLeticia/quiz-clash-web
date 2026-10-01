@@ -1,35 +1,84 @@
 import { cn } from 'cn'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { Screen } from '@/components/Screen'
-import { mockGenerateQuiz } from '@/mocks/quiz'
-import { materialLabel, useGame } from '@/stores/game'
+import { Button } from '@/components/ui/button'
+import {
+  createParticipant,
+  createQuizFromFile,
+  createQuizFromText,
+  QUESTION_COUNT,
+} from '@/lib/api'
+import { type Material, materialLabel, type Quiz, useGame } from '@/stores/game'
+
+const steps = [
+  'Reading the material',
+  'Extracting key concepts',
+  `Writing ${QUESTION_COUNT} questions`,
+]
+
+async function generateQuiz(material: Material): Promise<Quiz> {
+  const created =
+    material.type === 'file'
+      ? await createQuizFromFile(material.file)
+      : await createQuizFromText(material.text)
+  const token = await createParticipant(created.quiz_id)
+  return { id: created.quiz_id, token, warning: created.warning, questions: created.questions }
+}
 
 export function GeneratingPage() {
   const navigate = useNavigate()
   const { material, mode, setQuiz, setRival } = useGame()
-  const [quiz] = useState(() => mockGenerateQuiz(material!))
+  const request = useRef<Promise<Quiz> | null>(null)
+  const [quiz, setReadyQuiz] = useState<Quiz | null>(null)
+  const [error, setError] = useState<string | null>(null)
   const [step, setStep] = useState(0)
 
-  const steps = [
-    'Reading the material',
-    'Extracting key concepts',
-    `Writing ${quiz.questions.length} questions`,
-  ]
+  useEffect(() => {
+    request.current ??= generateQuiz(material!)
+    let cancelled = false
+    request.current.then(
+      (result) => !cancelled && setReadyQuiz(result),
+      (reason: unknown) =>
+        !cancelled && setError(reason instanceof Error ? reason.message : 'Something went wrong.'),
+    )
+    return () => {
+      cancelled = true
+    }
+  }, [material])
 
   useEffect(() => {
-    if (step < steps.length) {
+    if (error) return
+
+    if (step < steps.length - 1 || (step === steps.length - 1 && quiz)) {
       const timer = setTimeout(() => setStep(step + 1), 900)
       return () => clearTimeout(timer)
     }
 
+    if (!quiz) return
     const timer = setTimeout(() => {
       setQuiz(quiz)
       setRival(null)
       navigate(mode === 'duel' ? '/lobby' : '/versus')
     }, 700)
     return () => clearTimeout(timer)
-  }, [step, steps.length, quiz, mode, navigate, setQuiz, setRival])
+  }, [step, quiz, error, mode, navigate, setQuiz, setRival])
+
+  if (error) {
+    return (
+      <Screen className="justify-center gap-[26px] px-[30px]">
+        <div className="flex flex-col items-center gap-3.5">
+          <p className="font-mono text-[9px] leading-none font-semibold tracking-[.2em] text-label">
+            COULD NOT BUILD YOUR QUIZ
+          </p>
+          <h1 className="max-w-full text-center text-[22px] leading-[1.2] font-extrabold tracking-[-.02em] break-words">
+            {error}
+          </h1>
+        </div>
+        <Button onClick={() => navigate('/')}>Back</Button>
+      </Screen>
+    )
+  }
 
   return (
     <Screen className="justify-center gap-[26px] px-[30px]">

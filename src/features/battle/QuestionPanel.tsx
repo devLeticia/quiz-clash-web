@@ -1,6 +1,6 @@
 import { cn } from 'cn'
 import { motion } from 'motion/react'
-import type { Question } from '@/stores/game'
+import type { Question } from '@/lib/api'
 import { BATTLE_CONFIG } from './config'
 import type { BattleState } from './useBattle'
 
