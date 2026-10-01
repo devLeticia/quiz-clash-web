@@ -1,0 +1,62 @@
+import { motion } from 'motion/react'
+import { Button } from '@/components/ui/button'
+
+type ResultOverlayProps = {
+  result: 'win' | 'lose'
+  loserName: string
+  correct: string
+  hpLeft: number
+  dealt: number
+  onRematch: () => void
+  onNewQuiz: () => void
+}
+
+function Stat({ value, label }: { value: string | number; label: string }) {
+  return (
+    <div className="flex-1 rounded-xl border border-line-2 bg-surface p-3 text-center">
+      <p className="text-2xl leading-none font-extrabold">{value}</p>
+      <p className="mt-1.5 font-mono text-[9px] font-semibold tracking-[.1em] text-label">
+        {label}
+      </p>
+    </div>
+  )
+}
+
+export function ResultOverlay({
+  result,
+  loserName,
+  correct,
+  hpLeft,
+  dealt,
+  onRematch,
+  onNewQuiz,
+}: ResultOverlayProps) {
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.4 }}
+      className="absolute inset-0 z-5 flex flex-col items-center justify-center gap-4 bg-[rgb(246_245_242/.93)] px-[30px] backdrop-blur-[3px]"
+    >
+      <p className="font-mono text-[10px] leading-none font-semibold tracking-[.16em] text-label">
+        {loserName.toUpperCase()} FELL
+      </p>
+      <h1 className="text-[44px] leading-none font-extrabold tracking-[-.03em]">
+        {result === 'win' ? 'VICTORY' : 'DEFEAT'}
+      </h1>
+      <div className="flex w-full gap-[9px]">
+        <Stat value={correct} label="CORRECT" />
+        <Stat value={hpLeft} label="HP LEFT" />
+        <Stat value={dealt} label="DEALT" />
+      </div>
+      <div className="flex w-full flex-col gap-[9px]">
+        <Button size="lg" onClick={onRematch}>
+          Rematch
+        </Button>
+        <Button variant="outline" size="md" onClick={onNewQuiz}>
+          New quiz
+        </Button>
+      </div>
+    </motion.div>
+  )
+}

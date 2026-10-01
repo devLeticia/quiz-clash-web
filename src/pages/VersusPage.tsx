@@ -1,0 +1,77 @@
+import { cn } from 'cn'
+import { useNavigate } from 'react-router'
+import { HeroArt } from '@/components/HeroArt'
+import { HpBar } from '@/components/HpBar'
+import { Screen } from '@/components/Screen'
+import { TopBar } from '@/components/TopBar'
+import { Button } from '@/components/ui/button'
+import { BATTLE_CONFIG } from '@/features/battle/config'
+import { materialLabel, useGame, usePlayers } from '@/stores/game'
+
+function Fighter({
+  hero,
+  role,
+  name,
+  mirrored,
+}: {
+  hero: number
+  role: string
+  name: string
+  mirrored?: boolean
+}) {
+  return (
+    <div className={cn('flex items-center gap-3.5', mirrored && 'flex-row-reverse')}>
+      <div className="flex size-[132px] flex-none items-center justify-center overflow-hidden rounded-[14px] border border-line bg-surface">
+        <HeroArt hero={hero} className="size-[100px]" />
+      </div>
+      <div className={cn('min-w-0 flex-1', mirrored && 'text-right')}>
+        <p className="font-mono text-[9px] leading-none font-semibold tracking-[.16em] text-label">
+          {role}
+        </p>
+        <p className="mt-1.5 truncate text-2xl leading-[1.05] font-extrabold tracking-[-.02em]">
+          {name}
+        </p>
+        <div className="mt-[10px]">
+          <HpBar hp={100} fillClassName={mirrored ? 'bg-ink' : undefined} />
+        </div>
+        <p className="mt-1.5 font-mono text-[10px] leading-none font-semibold tracking-[.1em] text-data">
+          HP 100 / 100
+        </p>
+      </div>
+    </div>
+  )
+}
+
+export function VersusPage() {
+  const navigate = useNavigate()
+  const { material, quiz, roomCode } = useGame()
+  const { duel, myHero, rivalHero, myName, rivalName } = usePlayers()
+
+  return (
+    <Screen>
+      <TopBar
+        left={<span>{duel ? `1V1 · ROOM ${roomCode}` : 'SOLO · VS MACHINE'}</span>}
+        right="MATCH FOUND"
+      />
+
+      <div className="flex min-h-0 flex-1 flex-col justify-center gap-3 px-[22px]">
+        <Fighter hero={myHero} role="YOU" name={myName} />
+        <p className="text-center text-[40px] leading-none font-extrabold tracking-[.06em]">VS</p>
+        <Fighter hero={rivalHero} role={duel ? 'RIVAL' : 'MACHINE'} name={rivalName} mirrored />
+        <div className="mt-3.5 flex justify-between gap-3 border-t border-line pt-3.5 font-mono text-[10px] leading-[1.4] font-semibold tracking-[.1em] text-data">
+          <span className="min-w-0 truncate">{materialLabel(material)}</span>
+          <span className="flex-none">
+            {quiz?.questions.length} QUESTIONS · {BATTLE_CONFIG.roundSeconds}S EACH
+          </span>
+        </div>
+      </div>
+
+      <div className="flex flex-none flex-col gap-3 px-[22px] pb-[22px]">
+        <p className="text-center text-[13px] leading-[1.35] text-label-2">
+          Answer right to strike. The faster you are, the harder you hit.
+        </p>
+        <Button onClick={() => navigate('/battle')}>Begin battle</Button>
+      </div>
+    </Screen>
+  )
+}
