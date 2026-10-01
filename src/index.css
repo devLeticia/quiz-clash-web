@@ -1,1 +1,94 @@
 @import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+
+@theme {
+  --font-sans: 'Archivo', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --color-bg: #f6f5f2;
+  --color-surface: #ffffff;
+  --color-ink: #1b1b20;
+  --color-ink-2: #4e4e48;
+  --color-label: #6b6b64;
+  --color-label-2: #6f6f68;
+  --color-data: #5d5d57;
+  --color-faint: #9a9a92;
+  --color-slot: #f3f2ee;
+  --color-slot-ink: #8a8a82;
+  --color-track: #d8d4cb;
+  --color-success: #00795f;
+  --color-success-ink: #006b53;
+  --color-warning: #c08416;
+  --color-warning-ink: #8a5c00;
+  --color-danger: #cc1f4a;
+  --color-disabled: #e4e2dc;
+  --color-disabled-ink: #a4a49c;
+  --color-line: rgb(27 27 32 / 0.12);
+  --color-line-2: rgb(27 27 32 / 0.14);
+  --color-line-strong: rgb(27 27 32 / 0.18);
+  --color-line-dashed: rgb(27 27 32 / 0.28);
+
+  --shadow-selected: 0 6px 16px rgb(27 27 32 / 0.14);
+  --shadow-toast: 0 8px 20px rgb(27 27 32 / 0.22);
+  --shadow-track: inset 0 0 0 1px rgb(27 27 32 / 0.18);
+
+  --ease-out-soft: cubic-bezier(0.2, 0.85, 0.2, 1);
+  --ease-bar: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 3px);
+  --radius-md: calc(var(--radius) - 1px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 2px);
+  --radius-2xl: calc(var(--radius) + 4px);
+}
+
+:root {
+  --background: #f6f5f2;
+  --foreground: #1b1b20;
+  --card: #ffffff;
+  --card-foreground: #1b1b20;
+  --primary: #1b1b20;
+  --primary-foreground: #ffffff;
+  --muted: #e4e2dc;
+  --muted-foreground: #6b6b64;
+  --destructive: #cc1f4a;
+  --border: rgb(27 27 32 / 0.14);
+  --input: rgb(27 27 32 / 0.14);
+  --ring: #1b1b20;
+  --radius: 12px;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply m-0 flex min-h-screen items-start justify-center bg-background font-sans text-foreground antialiased;
+    align-items: safe center;
+  }
+  input {
+    @apply font-sans;
+  }
+  input:focus {
+    outline: none;
+  }
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+}
