@@ -1,7 +1,7 @@
 import { RadioGroup as RadioGroupPrimitive } from 'radix-ui'
 import { HeroArt } from '@/components/HeroArt'
 import { RadioGroup } from '@/components/ui/radio-group'
-import { HEROES } from '@/features/heroes'
+import { HEROES, MACHINE_HERO } from '@/features/heroes'
 import { useGame } from '@/stores/game'
 
 export function HeroPicker() {
@@ -14,7 +14,7 @@ export function HeroPicker() {
       onValueChange={(value) => setHero(Number(value))}
       className="mx-[22px] mt-[10px] flex h-[196px] w-auto flex-none gap-[10px]"
     >
-      {HEROES.map((h, index) => (
+      {HEROES.slice(0, MACHINE_HERO).map((h, index) => (
         <RadioGroupPrimitive.Item
           key={h.name}
           value={String(index)}

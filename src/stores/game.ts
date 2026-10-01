@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { create } from 'zustand'
-import { HEROES, rivalHeroIndex } from '@/features/heroes'
+import { HEROES, MACHINE_HERO, rivalHeroIndex } from '@/features/heroes'
 import { isUrl, type Question } from '@/lib/api'
 
 export type Material = { type: 'file'; file: File } | { type: 'topic'; text: string }
@@ -112,7 +112,7 @@ export function materialError(material: Material | null) {
 export function usePlayers() {
   const { hero, mode, nickname, rival } = useGame()
   const duel = mode === 'duel'
-  const rivalHero = duel && rival ? rival.hero : rivalHeroIndex(hero)
+  const rivalHero = duel ? (rival?.hero ?? rivalHeroIndex(hero)) : MACHINE_HERO
 
   return {
     duel,
