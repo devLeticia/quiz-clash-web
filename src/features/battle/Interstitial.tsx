@@ -1,4 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react'
+import { useTranslation } from 'react-i18next'
 
 type InterstitialProps = {
   visible: boolean
@@ -9,6 +10,7 @@ type InterstitialProps = {
 }
 
 export function Interstitial({ visible, round, total, myShort, rivalShort }: InterstitialProps) {
+  const { t } = useTranslation()
   const first = round === 0
 
   return (
@@ -32,13 +34,15 @@ export function Interstitial({ visible, round, total, myShort, rivalShort }: Int
           className="pointer-events-none absolute top-[378px] right-0 bottom-0 left-0 z-4 flex flex-col items-center justify-center gap-[10px] bg-[rgb(246_245_242/.96)] px-[34px] text-center backdrop-blur-[2px]"
         >
           <p className="font-mono text-[10px] leading-none font-semibold tracking-[.14em] text-data">
-            {first ? `${myShort} VS ${rivalShort}` : `QUESTION ${round + 1} OF ${total}`}
+            {first
+              ? `${myShort} VS ${rivalShort}`
+              : t('battle.questionOf', { current: round + 1, total })}
           </p>
           <p className="text-[30px] leading-[1.1] font-extrabold tracking-[-.02em]">
-            {first ? 'Clash begins' : 'Next question'}
+            {first ? t('battle.clashBegins') : t('battle.nextQuestion')}
           </p>
           <p className="text-sm text-label-2">
-            {first ? 'fastest correct answer strikes' : 'get ready'}
+            {first ? t('battle.clashHint') : t('battle.nextHint')}
           </p>
         </motion.div>
       )}

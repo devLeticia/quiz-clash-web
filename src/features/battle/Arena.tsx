@@ -1,5 +1,6 @@
 import { cn } from 'cn'
 import { AnimatePresence, motion } from 'motion/react'
+import { useTranslation } from 'react-i18next'
 import { HeroArt } from '@/components/HeroArt'
 import { HpBar } from '@/components/HpBar'
 import { hpTextColor } from '@/lib/hp'
@@ -41,29 +42,30 @@ function DamagePopup({ damage, className }: { damage: number | null; className: 
 }
 
 export function Arena({ state, myHero, rivalHero, myName, rivalName }: ArenaProps) {
+  const { t } = useTranslation()
   const { result, interstitial, locked, pickedCorrect, shake } = state
 
   const rivalStatus = result
     ? result === 'win'
-      ? 'FALLEN'
-      : 'VICTOR'
+      ? t('battle.fallen')
+      : t('battle.victor')
     : interstitial
-      ? 'RIVAL · READY'
+      ? t('battle.rivalReady')
       : locked
-        ? 'ROUND OVER'
-        : 'RIVAL · THINKING'
+        ? t('battle.roundOver')
+        : t('battle.rivalThinking')
 
   const myStatus = result
     ? result === 'win'
-      ? 'VICTOR'
-      : 'FALLEN'
+      ? t('battle.victor')
+      : t('battle.fallen')
     : interstitial
-      ? 'GET READY'
+      ? t('battle.getReady')
       : locked
         ? pickedCorrect
-          ? 'STRUCK FIRST'
-          : 'NO STRIKE'
-        : 'YOUR TURN TO RACE'
+          ? t('battle.struckFirst')
+          : t('battle.noStrike')
+        : t('battle.yourTurn')
 
   return (
     <div className="relative mx-[22px] mt-3.5 h-[330px] flex-none">

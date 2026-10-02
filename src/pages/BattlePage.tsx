@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { TopBar } from '@/components/TopBar'
 import { Arena } from '@/features/battle/Arena'
@@ -10,6 +11,7 @@ import { HEROES } from '@/features/heroes'
 import { useGame, usePlayers } from '@/stores/game'
 
 export function BattlePage() {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const { quiz, roomCode, reset } = useGame()
   const { duel, myHero, rivalHero, myName, rivalName } = usePlayers()
@@ -25,11 +27,13 @@ export function BattlePage() {
       <TopBar
         left={
           <span>
-            QUESTION {String(state.questionIndex + 1).padStart(2, '0')}/
-            {String(total).padStart(2, '0')}
+            {t('battle.question', {
+              current: String(state.questionIndex + 1).padStart(2, '0'),
+              total: String(total).padStart(2, '0'),
+            })}
           </span>
         }
-        right={duel ? `ROOM ${roomCode}` : 'VS MACHINE'}
+        right={duel ? t('battle.room', { code: roomCode }) : t('battle.vsMachine')}
       />
 
       <Arena

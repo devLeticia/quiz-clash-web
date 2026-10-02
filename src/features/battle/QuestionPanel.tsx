@@ -1,5 +1,6 @@
 import { cn } from 'cn'
 import { motion } from 'motion/react'
+import { useTranslation } from 'react-i18next'
 import type { Question } from '@/lib/api'
 import { BATTLE_CONFIG } from './config'
 import type { BattleState } from './useBattle'
@@ -49,6 +50,7 @@ type QuestionPanelProps = {
 }
 
 export function QuestionPanel({ state, question, onPick }: QuestionPanelProps) {
+  const { t } = useTranslation()
   const { timeLeft, questionVisible, exiting, revealCount, locked, picked, correctIndex } = state
   const percent = Math.max(0, Math.min(100, (100 * timeLeft) / BATTLE_CONFIG.roundSeconds))
   const answered = locked && picked !== null
@@ -107,7 +109,7 @@ export function QuestionPanel({ state, question, onPick }: QuestionPanelProps) {
               {text}
               {showCorrect && (
                 <span className="ml-auto font-mono text-[9px] font-semibold tracking-[.12em] text-success-ink">
-                  CORRECT
+                  {t('battle.correct')}
                 </span>
               )}
             </motion.button>

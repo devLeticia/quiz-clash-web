@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { Screen } from '@/components/Screen'
 import { Button } from '@/components/ui/button'
@@ -9,6 +10,7 @@ import { ModeToggle } from '@/features/setup/ModeToggle'
 import { hasMaterial, useGame } from '@/stores/game'
 
 export function HomePage() {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const ready = useGame((s) => hasMaterial(s.material))
 
@@ -23,7 +25,7 @@ export function HomePage() {
             QUIZ CLASH
           </h1>
           <p className="mt-2 font-mono text-[9px] leading-none font-semibold tracking-[.22em] text-label">
-            KNOWLEDGE IS POWER
+            {t('home.tagline')}
           </p>
         </div>
         <div className="flex min-w-0 flex-1 justify-end">
@@ -32,15 +34,15 @@ export function HomePage() {
       </header>
 
       <h2 className="mx-[22px] mt-[22px] flex-none text-[15px] leading-none font-semibold">
-        Choose your hero
+        {t('home.chooseHero')}
       </h2>
       <HeroPicker />
 
       <div className="mx-[22px] my-4 flex min-h-0 flex-1 flex-col gap-[10px]">
         <div className="flex items-baseline justify-between">
-          <h2 className="text-[15px] leading-none font-semibold">Pick what to study</h2>
+          <h2 className="text-[15px] leading-none font-semibold">{t('home.pickMaterial')}</h2>
           <span className="font-mono text-[9px] leading-none font-semibold tracking-[.12em] text-faint">
-            REQUIRED
+            {t('home.required')}
           </span>
         </div>
         <MaterialPicker />
@@ -48,11 +50,11 @@ export function HomePage() {
 
         <div className="mt-auto flex flex-col gap-[9px]">
           <Button disabled={!ready} onClick={() => navigate('/generating')}>
-            Build my battle
+            {t('home.build')}
           </Button>
           {!ready && (
             <p className="text-center font-mono text-[9px] leading-none font-semibold tracking-[.12em] text-faint">
-              ADD A FILE OR A SUBJECT TO CONTINUE
+              {t('home.needMaterial')}
             </p>
           )}
         </div>

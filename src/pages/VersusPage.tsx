@@ -1,4 +1,5 @@
 import { cn } from 'cn'
+import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { HeroArt } from '@/components/HeroArt'
 import { HpBar } from '@/components/HpBar'
@@ -43,6 +44,7 @@ function Fighter({
 }
 
 export function VersusPage() {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const { material, quiz, roomCode } = useGame()
   const { duel, myHero, rivalHero, myName, rivalName } = usePlayers()
@@ -50,18 +52,26 @@ export function VersusPage() {
   return (
     <Screen>
       <TopBar
-        left={<span>{duel ? `1V1 · ROOM ${roomCode}` : 'SOLO · VS MACHINE'}</span>}
-        right="MATCH FOUND"
+        left={<span>{duel ? t('versus.duel', { code: roomCode }) : t('versus.solo')}</span>}
+        right={t('versus.matchFound')}
       />
 
       <div className="flex min-h-0 flex-1 flex-col justify-center gap-3 px-[22px]">
-        <Fighter hero={myHero} role="YOU" name={myName} />
+        <Fighter hero={myHero} role={t('versus.you')} name={myName} />
         <p className="text-center text-[40px] leading-none font-extrabold tracking-[.06em]">VS</p>
-        <Fighter hero={rivalHero} role={duel ? 'RIVAL' : 'MACHINE'} name={rivalName} mirrored />
+        <Fighter
+          hero={rivalHero}
+          role={duel ? t('versus.rival') : t('versus.machine')}
+          name={rivalName}
+          mirrored
+        />
         <div className="mt-3.5 flex justify-between gap-3 border-t border-line pt-3.5 font-mono text-[10px] leading-[1.4] font-semibold tracking-[.1em] text-data">
           <span className="min-w-0 truncate">{materialLabel(material)}</span>
           <span className="flex-none">
-            {quiz?.questions.length} QUESTIONS · {BATTLE_CONFIG.roundSeconds}S EACH
+            {t('versus.questions', {
+              total: quiz?.questions.length,
+              seconds: BATTLE_CONFIG.roundSeconds,
+            })}
           </span>
         </div>
       </div>
@@ -70,10 +80,8 @@ export function VersusPage() {
         {quiz?.warning && (
           <p className="text-center text-[13px] leading-[1.35] text-label-2">{quiz.warning}</p>
         )}
-        <p className="text-center text-[13px] leading-[1.35] text-label-2">
-          Answer right to strike. The faster you are, the harder you hit.
-        </p>
-        <Button onClick={() => navigate('/battle')}>Begin battle</Button>
+        <p className="text-center text-[13px] leading-[1.35] text-label-2">{t('versus.hint')}</p>
+        <Button onClick={() => navigate('/battle')}>{t('versus.begin')}</Button>
       </div>
     </Screen>
   )

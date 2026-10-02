@@ -1,15 +1,17 @@
 import { RadioGroup as RadioGroupPrimitive } from 'radix-ui'
+import { useTranslation } from 'react-i18next'
 import { HeroArt } from '@/components/HeroArt'
 import { RadioGroup } from '@/components/ui/radio-group'
 import { HEROES, MACHINE_HERO } from '@/features/heroes'
 import { useGame } from '@/stores/game'
 
 export function HeroPicker() {
+  const { t } = useTranslation()
   const { hero, setHero } = useGame()
 
   return (
     <RadioGroup
-      aria-label="Choose your hero"
+      aria-label={t('home.chooseHero')}
       value={String(hero)}
       onValueChange={(value) => setHero(Number(value))}
       className="mx-[22px] mt-[10px] flex h-[196px] w-auto flex-none gap-[10px]"

@@ -1,5 +1,6 @@
 import { cn } from 'cn'
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { HeroArt } from '@/components/HeroArt'
 import { Screen } from '@/components/Screen'
@@ -18,6 +19,7 @@ function Thumb({ hero }: { hero: number | null }) {
 }
 
 export function LobbyPage() {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const { hero, nickname, setNickname, roomCode, rival, setRival, reset } = useGame()
   const [copied, setCopied] = useState<'code' | 'link' | null>(null)
@@ -50,29 +52,27 @@ export function LobbyPage() {
       <TopBar
         left={
           <button type="button" onClick={leave}>
-            ‹ LEAVE
+            {t('lobby.leave')}
           </button>
         }
-        right="1V1 LOBBY"
+        right={t('lobby.title')}
       />
 
       <div className="flex min-h-0 flex-1 flex-col justify-center gap-[18px] px-[22px]">
         <div className="rounded-2xl border border-line bg-surface p-[22px] text-center">
           <p className="font-mono text-[9px] leading-none font-semibold tracking-[.2em] text-label">
-            ROOM CODE
+            {t('lobby.roomCode')}
           </p>
           <p className="mt-3 font-mono text-[46px] leading-none font-bold tracking-[.14em]">
             {roomCode}
           </p>
-          <p className="mt-3 text-sm leading-[1.3] text-label-2">
-            Share this code with a friend. You both get the same quiz.
-          </p>
+          <p className="mt-3 text-sm leading-[1.3] text-label-2">{t('lobby.share')}</p>
           <div className="mt-4 flex gap-[9px]">
             <Button variant="outline" size="sm" onClick={() => copy('code')}>
-              {copied === 'code' ? 'Copied' : 'Copy code'}
+              {copied === 'code' ? t('lobby.copied') : t('lobby.copyCode')}
             </Button>
             <Button variant="outline" size="sm" onClick={() => copy('link')}>
-              {copied === 'link' ? 'Link copied' : 'Share link'}
+              {copied === 'link' ? t('lobby.linkCopied') : t('lobby.shareLink')}
             </Button>
           </div>
         </div>
@@ -86,15 +86,15 @@ export function LobbyPage() {
                 onChange={(e) => setNickname(e.target.value)}
                 placeholder={HEROES[hero].name}
                 maxLength={14}
-                aria-label="Your nickname"
+                aria-label={t('lobby.nickname')}
                 className="h-auto rounded-none border-0 border-b border-dashed border-b-[rgb(27_27_32/.3)] bg-transparent p-0 pb-[3px] text-base leading-[1.1] font-semibold text-ink placeholder:text-faint focus-visible:border-b-ink focus-visible:ring-0 md:text-base"
               />
               <p className="mt-1.5 font-mono text-[9px] leading-none font-semibold tracking-[.12em] text-label">
-                YOUR NICKNAME · {HEROES[hero].short} · HOST
+                {t('lobby.host', { hero: HEROES[hero].short })}
               </p>
             </div>
             <span className="font-mono text-[9px] leading-none font-semibold tracking-[.12em] text-success">
-              READY
+              {t('lobby.ready')}
             </span>
           </div>
 
@@ -109,10 +109,12 @@ export function LobbyPage() {
             <Thumb hero={rival ? rival.hero : null} />
             <div className="flex-1">
               <p className="text-base leading-none font-semibold">
-                {rival ? rival.nickname : 'Empty seat'}
+                {rival ? rival.nickname : t('lobby.emptySeat')}
               </p>
               <p className="mt-1.5 font-mono text-[9px] leading-none font-semibold tracking-[.12em] text-label">
-                {rival ? `${HEROES[rival.hero].short} · GUEST` : 'WAITING FOR SOMEONE TO JOIN'}
+                {rival
+                  ? t('lobby.guest', { hero: HEROES[rival.hero].short })
+                  : t('lobby.waitingJoin')}
               </p>
             </div>
             <span
@@ -121,7 +123,7 @@ export function LobbyPage() {
                 rival ? 'text-success' : 'text-faint',
               )}
             >
-              {rival ? 'READY' : '· · ·'}
+              {rival ? t('lobby.ready') : '· · ·'}
             </span>
           </div>
         </div>
@@ -129,7 +131,7 @@ export function LobbyPage() {
 
       <div className="flex-none px-[22px] pb-[22px]">
         <Button disabled={!rival} onClick={() => navigate('/versus')}>
-          {rival ? 'To the arena' : 'Waiting for rival…'}
+          {rival ? t('lobby.toArena') : t('lobby.waitingRival')}
         </Button>
       </div>
     </Screen>

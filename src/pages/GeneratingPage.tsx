@@ -1,5 +1,6 @@
 import { cn } from 'cn'
 import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { Screen } from '@/components/Screen'
 import { Button } from '@/components/ui/button'
@@ -7,15 +8,12 @@ import {
   createParticipant,
   createQuizFromFile,
   createQuizFromText,
+  errorKey,
   QUESTION_COUNT,
 } from '@/lib/api'
 import { type Material, materialLabel, type Quiz, useGame } from '@/stores/game'
 
-const steps = [
-  'Reading the material',
-  'Extracting key concepts',
-  `Writing ${QUESTION_COUNT} questions`,
-]
+const steps = ['generating.reading', 'generating.extracting', 'generating.writing'] as const
 
 async function generateQuiz(material: Material): Promise<Quiz> {
   const created =
@@ -27,11 +25,12 @@ async function generateQuiz(material: Material): Promise<Quiz> {
 }
 
 export function GeneratingPage() {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const { material, mode, setQuiz, setRival } = useGame()
   const request = useRef<Promise<Quiz> | null>(null)
   const [quiz, setReadyQuiz] = useState<Quiz | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<ReturnType<typeof errorKey> | null>(null)
   const [step, setStep] = useState(0)
 
   useEffect(() => {
@@ -39,8 +38,7 @@ export function GeneratingPage() {
     let cancelled = false
     request.current.then(
       (result) => !cancelled && setReadyQuiz(result),
-      (reason: unknown) =>
-        !cancelled && setError(reason instanceof Error ? reason.message : 'Something went wrong.'),
+      (reason: unknown) => !cancelled && setError(errorKey(reason)),
     )
     return () => {
       cancelled = true
@@ -69,13 +67,13 @@ export function GeneratingPage() {
       <Screen className="justify-center gap-[26px] px-[30px]">
         <div className="flex flex-col items-center gap-3.5">
           <p className="font-mono text-[9px] leading-none font-semibold tracking-[.2em] text-label">
-            COULD NOT BUILD YOUR QUIZ
+            {t('generating.failed')}
           </p>
           <h1 className="max-w-full text-center text-[22px] leading-[1.2] font-extrabold tracking-[-.02em] break-words">
-            {error}
+            {t(error)}
           </h1>
         </div>
-        <Button onClick={() => navigate('/')}>Back</Button>
+        <Button onClick={() => navigate('/')}>{t('generating.back')}</Button>
       </Screen>
     )
   }
@@ -84,7 +82,7 @@ export function GeneratingPage() {
     <Screen className="justify-center gap-[26px] px-[30px]">
       <div className="flex flex-col items-center gap-3.5">
         <p className="font-mono text-[9px] leading-none font-semibold tracking-[.2em] text-label">
-          BUILDING YOUR QUIZ
+          {t('generating.building')}
         </p>
         <h1 className="max-w-full text-center text-[26px] leading-[1.15] font-extrabold tracking-[-.02em] break-words">
           {materialLabel(material)}
@@ -92,12 +90,12 @@ export function GeneratingPage() {
       </div>
 
       <ol className="flex flex-col gap-3">
-        {steps.map((label, index) => {
+        {steps.map((key, index) => {
           const done = step > index
           const active = step === index
           return (
             <li
-              key={label}
+              key={key}
               className={cn(
                 'flex items-center gap-3 transition-opacity duration-400',
                 !done && !active && 'opacity-40',
@@ -120,7 +118,7 @@ export function GeneratingPage() {
                   done ? 'text-ink-2' : 'text-ink',
                 )}
               >
-                {label}
+                {t(key, { total: QUESTION_COUNT })}
               </span>
             </li>
           )
@@ -135,7 +133,7 @@ export function GeneratingPage() {
       </div>
 
       <p className="text-center font-mono text-[9px] leading-none font-semibold tracking-[.14em] text-faint">
-        {step >= steps.length ? 'READY' : 'QUESTIONS COME STRAIGHT FROM YOUR MATERIAL'}
+        {step >= steps.length ? t('generating.ready') : t('generating.footer')}
       </p>
     </Screen>
   )

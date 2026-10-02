@@ -46,9 +46,16 @@ async function request<T>(path: string, init: RequestInit, schema: z.ZodType<T>)
   if (response.ok) return schema.parse(await response.json())
 
   const body = await response.json().catch(() => null)
-  const message =
-    typeof body?.detail === 'string' ? body.detail : 'Something went wrong. Please try again.'
-  throw new ApiError(response.status, message)
+  throw new ApiError(response.status, typeof body?.detail === 'string' ? body.detail : '')
+}
+
+export function errorKey(error: unknown) {
+  if (!(error instanceof ApiError)) return 'errors.generic'
+  if (error.status === 400 || error.status === 422) return 'errors.badInput'
+  if (error.status === 409) return 'errors.quizFull'
+  if (error.status === 429) return 'errors.rateLimited'
+  if (error.status === 502) return 'errors.generationFailed'
+  return 'errors.generic'
 }
 
 function postJson<T>(path: string, body: unknown, schema: z.ZodType<T>, token?: string) {

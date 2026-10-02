@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import i18n from '@/i18n'
 import { type AnswerResult, submitAnswer } from '@/lib/api'
 import { randomBetween } from '@/lib/random'
 import type { Quiz } from '@/stores/game'
@@ -132,7 +133,7 @@ export function useBattle(quiz: Quiz, myName: string, rivalName: string) {
     clearInterval(clock.current)
     update({
       locked: true,
-      toast: { main: 'Time out. No damage', sub: 'ROUND OVER' },
+      toast: { main: i18n.t('battle.timeOut'), sub: i18n.t('battle.roundOver') },
     })
     later(next, 2000)
   }
@@ -152,7 +153,7 @@ export function useBattle(quiz: Quiz, myName: string, rivalName: string) {
       )
     } catch {
       if (stateRef.current.result) return
-      update({ toast: { main: 'Connection error. No damage', sub: 'ROUND OVER' } })
+      update({ toast: { main: i18n.t('battle.connectionError'), sub: i18n.t('battle.roundOver') } })
       later(next, 2000)
       return
     }
@@ -166,7 +167,7 @@ export function useBattle(quiz: Quiz, myName: string, rivalName: string) {
       update({
         pickedCorrect: false,
         correctIndex: correctOptionIndex,
-        toast: { main: 'Wrong answer. No damage', sub: 'RIVAL MAY STRIKE' },
+        toast: { main: i18n.t('battle.wrongAnswer'), sub: i18n.t('battle.rivalMayStrike') },
       })
       later(next, 2000)
       return
@@ -185,8 +186,8 @@ export function useBattle(quiz: Quiz, myName: string, rivalName: string) {
       correctCount: s.correctCount + 1,
       dealt: s.dealt + damage,
       toast: {
-        main: `${myName} strikes for ${damage}`,
-        sub: 'RIVAL ANSWERING',
+        main: i18n.t('battle.strikes', { name: myName, damage }),
+        sub: i18n.t('battle.rivalAnswering'),
       },
     })
     later(() => update({ rivalDamage: null, shake: null }), 1500)
@@ -203,8 +204,8 @@ export function useBattle(quiz: Quiz, myName: string, rivalName: string) {
       myDamage: damage,
       shake: 'mine',
       toast: {
-        main: `${rivalName} strikes for ${damage}`,
-        sub: 'YOU CAN STILL ANSWER',
+        main: i18n.t('battle.strikes', { name: rivalName, damage }),
+        sub: i18n.t('battle.youCanAnswer'),
       },
     })
     later(() => update({ myDamage: null, shake: null }), 1500)

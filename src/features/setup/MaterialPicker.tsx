@@ -1,5 +1,6 @@
 import { cn } from 'cn'
 import { useDropzone } from 'react-dropzone'
+import { useTranslation } from 'react-i18next'
 import { Input } from '@/components/ui/input'
 import { ACCEPTED_FILES, MAX_FILE_SIZE, materialError, useGame } from '@/stores/game'
 
@@ -10,10 +11,11 @@ function formatSize(bytes: number) {
 
 function fileType(file: File) {
   const extension = file.name.split('.').pop()
-  return extension && extension !== file.name ? extension.toUpperCase() : 'FILE'
+  return extension && extension !== file.name ? extension.toUpperCase() : null
 }
 
 export function MaterialPicker() {
+  const { t } = useTranslation()
   const { material, setMaterial } = useGame()
   const file = material?.type === 'file' ? material.file : null
   const topic = material?.type === 'topic' ? material.text : ''
@@ -51,18 +53,21 @@ export function MaterialPicker() {
       >
         <input {...getInputProps()} />
         <div className="max-w-full truncate text-[15px] leading-[1.2] font-semibold">
-          {file ? file.name : 'Upload your study material'}
+          {file ? file.name : t('material.upload')}
         </div>
         <div className="mt-[7px] font-mono text-[9px] leading-none font-semibold tracking-[.12em] text-label">
           {file
-            ? `TAP TO REMOVE · ${fileType(file)} · ${formatSize(file.size)}`
-            : 'PDF · DOC · SLIDES · AUDIO'}
+            ? t('material.remove', {
+                type: fileType(file) ?? t('material.file'),
+                size: formatSize(file.size),
+              })
+            : t('material.uploadHint')}
         </div>
       </div>
 
       <div className="flex items-center gap-[10px] font-mono text-[9px] leading-none font-semibold tracking-[.14em] text-faint">
         <div className="h-px flex-1 bg-line" />
-        OR
+        {t('material.or')}
         <div className="h-px flex-1 bg-line" />
       </div>
 
@@ -72,18 +77,18 @@ export function MaterialPicker() {
           file && 'cursor-not-allowed opacity-40',
         )}
       >
-        <span className="text-[15px] leading-[1.2] font-semibold">Type a topic or a URL</span>
+        <span className="text-[15px] leading-[1.2] font-semibold">{t('material.topic')}</span>
         <Input
           value={topic}
           onChange={(e) => setMaterial({ type: 'topic', text: e.target.value })}
           maxLength={200}
           disabled={!!file}
-          placeholder="e.g. Cell biology, en.wikipedia.org/wiki/Mitosis"
+          placeholder={t('material.topicPlaceholder')}
           className="h-auto rounded-none border-0 bg-transparent p-0 text-center text-sm leading-[1.2] text-ink placeholder:text-faint focus-visible:ring-0 md:text-sm"
         />
       </label>
 
-      {error && <p className="text-center text-[13px] leading-[1.35] text-label-2">{error}</p>}
+      {error && <p className="text-center text-[13px] leading-[1.35] text-label-2">{t(error)}</p>}
     </>
   )
 }

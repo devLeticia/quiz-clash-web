@@ -1,5 +1,6 @@
 import { MusicNotes, SpeakerHigh, SpeakerX } from '@phosphor-icons/react'
 import { cn } from 'cn'
+import { useTranslation } from 'react-i18next'
 import { useSettings } from '@/stores/settings'
 
 const toggleClass = (on: boolean) =>
@@ -9,13 +10,14 @@ const toggleClass = (on: boolean) =>
   )
 
 export function SoundToggles() {
+  const { t } = useTranslation()
   const { music, sfx, toggleMusic, toggleSfx } = useSettings()
 
   return (
     <div className="flex">
       <button
         type="button"
-        title="Music"
+        title={t('sound.music')}
         aria-pressed={music}
         onClick={toggleMusic}
         className={toggleClass(music)}
@@ -36,7 +38,7 @@ export function SoundToggles() {
       </button>
       <button
         type="button"
-        title="Sound effects"
+        title={t('sound.sfx')}
         aria-pressed={sfx}
         onClick={toggleSfx}
         className={toggleClass(sfx)}

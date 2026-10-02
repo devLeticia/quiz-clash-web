@@ -1,3 +1,4 @@
+import type { ParseKeys } from 'i18next'
 import { z } from 'zod'
 import { create } from 'zustand'
 import { HEROES, MACHINE_HERO, rivalHeroIndex } from '@/features/heroes'
@@ -37,18 +38,18 @@ const materialSchema = z.discriminatedUnion('type', [
     type: z.literal('file'),
     file: z
       .instanceof(File)
-      .refine((file) => file.size <= MAX_FILE_SIZE, 'File too large (max 20 MB)')
-      .refine(isAcceptedFile, 'Unsupported file type'),
+      .refine((file) => file.size <= MAX_FILE_SIZE, 'errors.fileTooLarge')
+      .refine(isAcceptedFile, 'errors.unsupportedFile'),
   }),
   z.object({
     type: z.literal('topic'),
     text: z
       .string()
       .trim()
-      .max(200, 'Use at most 200 characters')
+      .max(200, 'errors.maxChars')
       .refine(
         (text) => isUrl(text) || (text.match(/[a-zA-ZÀ-ÿ]/g)?.length ?? 0) >= 3,
-        'Type at least 3 letters',
+        'errors.minLetters',
       ),
   }),
 ])
@@ -106,7 +107,7 @@ export function hasMaterial(material: Material | null) {
 export function materialError(material: Material | null) {
   if (!material || (material.type === 'topic' && !material.text.trim())) return null
   const result = materialSchema.safeParse(material)
-  return result.success ? null : result.error.issues[0].message
+  return result.success ? null : (result.error.issues[0].message as ParseKeys)
 }
 
 export function usePlayers() {
