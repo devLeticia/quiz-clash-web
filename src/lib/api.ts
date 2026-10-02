@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { useSettings } from '@/stores/settings'
 
 const API_URL = import.meta.env.VITE_API_URL
 
@@ -38,7 +39,10 @@ export type Question = z.infer<typeof questionSchema>
 export type AnswerResult = z.infer<typeof answerSchema>
 
 async function request<T>(path: string, init: RequestInit, schema: z.ZodType<T>): Promise<T> {
-  const response = await fetch(`${API_URL}${path}`, init)
+  const response = await fetch(`${API_URL}${path}`, {
+    ...init,
+    headers: { ...init.headers, 'Accept-Language': useSettings.getState().language.toLowerCase() },
+  })
   if (response.ok) return schema.parse(await response.json())
 
   const body = await response.json().catch(() => null)
