@@ -3,6 +3,8 @@ import { Screen } from '@/components/Screen'
 import { Button } from '@/components/ui/button'
 import { HeroPicker } from '@/features/setup/HeroPicker'
 import { MaterialPicker } from '@/features/setup/MaterialPicker'
+import { LanguagePicker } from '@/features/settings/LanguagePicker'
+import { SoundToggles } from '@/features/settings/SoundToggles'
 import { ModeToggle } from '@/features/setup/ModeToggle'
 import { hasMaterial, useGame } from '@/stores/game'
 
@@ -12,11 +14,21 @@ export function HomePage() {
 
   return (
     <Screen>
-      <header className="flex-none px-[22px] pt-[26px] text-center">
-        <h1 className="text-[30px] leading-none font-extrabold tracking-[.04em]">QUIZ CLASH</h1>
-        <p className="mt-2 font-mono text-[9px] leading-none font-semibold tracking-[.22em] text-label">
-          KNOWLEDGE IS POWER
-        </p>
+      <header className="flex flex-none items-start gap-1 px-[22px] pt-[22px]">
+        <div className="flex min-w-0 flex-1 justify-start">
+          <SoundToggles />
+        </div>
+        <div className="flex-none text-center">
+          <h1 className="text-[30px] leading-none font-extrabold tracking-[.04em] whitespace-nowrap">
+            QUIZ CLASH
+          </h1>
+          <p className="mt-2 font-mono text-[9px] leading-none font-semibold tracking-[.22em] text-label">
+            KNOWLEDGE IS POWER
+          </p>
+        </div>
+        <div className="flex min-w-0 flex-1 justify-end">
+          <LanguagePicker />
+        </div>
       </header>
 
       <h2 className="mx-[22px] mt-[22px] flex-none text-[15px] leading-none font-semibold">
