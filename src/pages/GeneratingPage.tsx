@@ -4,37 +4,39 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { Screen } from '@/components/Screen'
 import { Button } from '@/components/ui/button'
+import { connectRoom } from '@/features/duel/room'
+import { createRoom, errorKey, QUESTION_COUNT } from '@/lib/api'
 import {
-  createParticipant,
-  createQuizFromFile,
-  createQuizFromText,
-  errorKey,
-  QUESTION_COUNT,
-} from '@/lib/api'
-import { type Material, materialLabel, type Quiz, useGame } from '@/stores/game'
+  generateQuiz,
+  type Material,
+  materialLabel,
+  type Mode,
+  type Quiz,
+  useGame,
+} from '@/stores/game'
 
 const steps = ['generating.reading', 'generating.extracting', 'generating.writing'] as const
 
-async function generateQuiz(material: Material): Promise<Quiz> {
-  const created =
-    material.type === 'file'
-      ? await createQuizFromFile(material.file)
-      : await createQuizFromText(material.text)
-  const token = await createParticipant(created.quiz_id)
-  return { id: created.quiz_id, token, warning: created.warning, questions: created.questions }
+async function prepareBattle(material: Material, mode: Mode) {
+  const quiz = await generateQuiz(material)
+  if (mode === 'duel') {
+    const room = await createRoom(quiz.id, quiz.token, materialLabel(material))
+    await connectRoom(room.code, room.token)
+  }
+  return quiz
 }
 
 export function GeneratingPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const { material, mode, setQuiz, setRival } = useGame()
+  const { material, mode, setQuiz } = useGame()
   const request = useRef<Promise<Quiz> | null>(null)
   const [quiz, setReadyQuiz] = useState<Quiz | null>(null)
   const [error, setError] = useState<ReturnType<typeof errorKey> | null>(null)
   const [step, setStep] = useState(0)
 
   useEffect(() => {
-    request.current ??= generateQuiz(material!)
+    request.current ??= prepareBattle(material!, mode)
     let cancelled = false
     request.current.then(
       (result) => !cancelled && setReadyQuiz(result),
@@ -43,7 +45,7 @@ export function GeneratingPage() {
     return () => {
       cancelled = true
     }
-  }, [material])
+  }, [material, mode])
 
   useEffect(() => {
     if (error) return
@@ -56,11 +58,10 @@ export function GeneratingPage() {
     if (!quiz) return
     const timer = setTimeout(() => {
       setQuiz(quiz)
-      setRival(null)
       navigate(mode === 'duel' ? '/lobby' : '/versus')
     }, 700)
     return () => clearTimeout(timer)
-  }, [step, quiz, error, mode, navigate, setQuiz, setRival])
+  }, [step, quiz, error, mode, navigate, setQuiz])
 
   if (error) {
     return (

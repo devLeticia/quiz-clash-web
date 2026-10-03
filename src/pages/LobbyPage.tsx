@@ -7,7 +7,8 @@ import { Screen } from '@/components/Screen'
 import { TopBar } from '@/components/TopBar'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { HEROES, rivalHeroIndex } from '@/features/heroes'
+import { leaveRoom, sendProfile, startMatch, useMe, useRoom } from '@/features/duel/room'
+import { HEROES } from '@/features/heroes'
 import { useGame } from '@/stores/game'
 
 function Thumb({ hero }: { hero: number | null }) {
@@ -21,14 +22,20 @@ function Thumb({ hero }: { hero: number | null }) {
 export function LobbyPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const { hero, nickname, setNickname, roomCode, rival, setRival, reset } = useGame()
+  const { hero, nickname, setNickname, reset } = useGame()
+  const { code, startsAt, closed } = useRoom()
+  const { me, rival } = useMe()
+  const host = me?.host ?? false
   const [copied, setCopied] = useState<'code' | 'link' | null>(null)
+  const [starting, setStarting] = useState(false)
 
   useEffect(() => {
-    if (rival) return
-    const timer = setTimeout(() => setRival({ nickname: 'Rafa', hero: rivalHeroIndex(hero) }), 2400)
-    return () => clearTimeout(timer)
-  }, [rival, hero, setRival])
+    sendProfile(nickname.trim(), hero)
+  }, [nickname, hero])
+
+  useEffect(() => {
+    if (startsAt) navigate('/versus')
+  }, [startsAt, navigate])
 
   useEffect(() => {
     if (!copied) return
@@ -37,14 +44,31 @@ export function LobbyPage() {
   }, [copied])
 
   async function copy(kind: 'code' | 'link') {
-    const text = kind === 'code' ? roomCode : `${window.location.origin}/room/${roomCode}`
+    const text = kind === 'code' ? code : `${window.location.origin}/join?code=${code}`
     await navigator.clipboard.writeText(text)
     setCopied(kind)
   }
 
   function leave() {
+    leaveRoom()
     reset()
     navigate('/')
+  }
+
+  function start() {
+    setStarting(true)
+    startMatch()
+  }
+
+  if (closed) {
+    return (
+      <Screen className="justify-center gap-[26px] px-[30px]">
+        <p className="text-center font-mono text-[9px] leading-none font-semibold tracking-[.2em] text-label">
+          {t('lobby.closed')}
+        </p>
+        <Button onClick={leave}>{t('generating.back')}</Button>
+      </Screen>
+    )
   }
 
   return (
@@ -64,7 +88,7 @@ export function LobbyPage() {
             {t('lobby.roomCode')}
           </p>
           <p className="mt-3 font-mono text-[46px] leading-none font-bold tracking-[.14em]">
-            {roomCode}
+            {code}
           </p>
           <p className="mt-3 text-sm leading-[1.3] text-label-2">{t('lobby.share')}</p>
           <div className="mt-4 flex gap-[9px]">
@@ -90,7 +114,7 @@ export function LobbyPage() {
                 className="h-auto rounded-none border-0 border-b border-dashed border-b-[rgb(27_27_32/.3)] bg-transparent p-0 pb-[3px] text-base leading-[1.1] font-semibold text-ink placeholder:text-faint focus-visible:border-b-ink focus-visible:ring-0 md:text-base"
               />
               <p className="mt-1.5 font-mono text-[9px] leading-none font-semibold tracking-[.12em] text-label">
-                {t('lobby.host', { hero: HEROES[hero].short })}
+                {t(host ? 'lobby.host' : 'lobby.youGuest', { hero: HEROES[hero].short })}
               </p>
             </div>
             <span className="font-mono text-[9px] leading-none font-semibold tracking-[.12em] text-success">
@@ -109,11 +133,13 @@ export function LobbyPage() {
             <Thumb hero={rival ? rival.hero : null} />
             <div className="flex-1">
               <p className="text-base leading-none font-semibold">
-                {rival ? rival.nickname : t('lobby.emptySeat')}
+                {rival ? rival.nickname || HEROES[rival.hero].name : t('lobby.emptySeat')}
               </p>
               <p className="mt-1.5 font-mono text-[9px] leading-none font-semibold tracking-[.12em] text-label">
                 {rival
-                  ? t('lobby.guest', { hero: HEROES[rival.hero].short })
+                  ? t(rival.host ? 'lobby.rivalHost' : 'lobby.guest', {
+                      hero: HEROES[rival.hero].short,
+                    })
                   : t('lobby.waitingJoin')}
               </p>
             </div>
@@ -130,9 +156,13 @@ export function LobbyPage() {
       </div>
 
       <div className="flex-none px-[22px] pb-[22px]">
-        <Button disabled={!rival} onClick={() => navigate('/versus')}>
-          {rival ? t('lobby.toArena') : t('lobby.waitingRival')}
-        </Button>
+        {host ? (
+          <Button disabled={!rival || starting} onClick={start}>
+            {rival ? t('lobby.toArena') : t('lobby.waitingRival')}
+          </Button>
+        ) : (
+          <Button disabled>{t('lobby.waitingHost')}</Button>
+        )}
       </div>
     </Screen>
   )

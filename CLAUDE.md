@@ -25,7 +25,7 @@ FastAPI app at `../quiz-clash` (`C:\Users\letic\quiz-clash`), base URL from `VIT
 - `POST /quiz/{quiz_id}/participants` → `{ access_token }` (max 2 per quiz)
 - `POST /quiz/{quiz_id}/answer` (Bearer token) `{ question_id, selected_option_index }` → `{ correct }`
 - `GET /quiz/{quiz_id}/results` (Bearer token)
-  Battle engine and WebSocket multiplayer are not built yet. The server must stay authoritative (timer, answer validation, damage); the frontend only reacts to events.
+- `POST /rooms` (Bearer token) `{ quiz_id, title }` → `{ code, token }`; `WS /rooms/{code}/ws?token=` (host passes token, guest connects without it). The 1v1 duel runs on the server (timer, answer validation, damage); the frontend only reacts to events (`src/features/duel/room.ts`, `useDuelBattle.ts`). Solo vs machine still runs client-side in `useBattle.ts`.
 
 ## Structure
 

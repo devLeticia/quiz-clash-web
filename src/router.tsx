@@ -4,6 +4,7 @@ import { RequireMaterial, RequireQuiz } from '@/components/RouteGuards'
 import { BattlePage } from '@/pages/BattlePage'
 import { GeneratingPage } from '@/pages/GeneratingPage'
 import { HomePage } from '@/pages/HomePage'
+import { JoinPage } from '@/pages/JoinPage'
 import { LobbyPage } from '@/pages/LobbyPage'
 import { VersusPage } from '@/pages/VersusPage'
 
@@ -12,6 +13,7 @@ export const router = createBrowserRouter([
     element: <AppShell />,
     children: [
       { path: '/', element: <HomePage /> },
+      { path: '/join', element: <JoinPage /> },
       {
         path: '/generating',
         element: (

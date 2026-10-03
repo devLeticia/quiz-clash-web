@@ -5,6 +5,7 @@ export const BATTLE_CONFIG = {
   roundSeconds: 15,
   botDifficulty: 'normal' as BotDifficulty,
   revealStagger: 620,
+  strikeGap: 1500,
 }
 
 export const BOT_STRIKE_RANGE: Record<BotDifficulty, [number, number]> = {

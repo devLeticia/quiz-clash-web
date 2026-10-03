@@ -14,7 +14,7 @@ export class ApiError extends Error {
   }
 }
 
-const questionSchema = z.object({
+export const questionSchema = z.object({
   id: z.string(),
   question: z.string(),
   options: z.array(z.string()).length(4),
@@ -29,6 +29,11 @@ const createdQuizSchema = z.object({
 
 const participantSchema = z.object({
   access_token: z.string(),
+})
+
+const roomSchema = z.object({
+  code: z.string(),
+  token: z.string(),
 })
 
 const answerSchema = z.object({
@@ -122,4 +127,15 @@ export function submitAnswer(
     answerSchema,
     token,
   )
+}
+
+export function createRoom(quizId: string, token: string, title: string) {
+  return postJson('/rooms', { quiz_id: quizId, title }, roomSchema, token)
+}
+
+export function roomSocketUrl(code: string, token?: string) {
+  const url = new URL(`${API_URL}/rooms/${encodeURIComponent(code)}/ws`)
+  url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:'
+  if (token) url.searchParams.set('token', token)
+  return url.toString()
 }

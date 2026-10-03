@@ -3,12 +3,14 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 
 type ResultOverlayProps = {
-  result: 'win' | 'lose'
-  loserName: string
+  result: 'win' | 'lose' | 'draw'
+  headline: string
   correct: string
   hpLeft: number
   dealt: number
-  onRematch: () => void
+  rematchLabel?: string
+  rematchDisabled?: boolean
+  onRematch?: () => void
   onNewQuiz: () => void
 }
 
@@ -25,10 +27,12 @@ function Stat({ value, label }: { value: string | number; label: string }) {
 
 export function ResultOverlay({
   result,
-  loserName,
+  headline,
   correct,
   hpLeft,
   dealt,
+  rematchLabel,
+  rematchDisabled,
   onRematch,
   onNewQuiz,
 }: ResultOverlayProps) {
@@ -42,10 +46,14 @@ export function ResultOverlay({
       className="absolute inset-0 z-5 flex flex-col items-center justify-center gap-4 bg-[rgb(246_245_242/.93)] px-[30px] backdrop-blur-[3px]"
     >
       <p className="font-mono text-[10px] leading-none font-semibold tracking-[.16em] text-label">
-        {t('result.fell', { name: loserName.toUpperCase() })}
+        {headline}
       </p>
       <h1 className="text-[44px] leading-none font-extrabold tracking-[-.03em]">
-        {result === 'win' ? t('result.victory') : t('result.defeat')}
+        {result === 'draw'
+          ? t('result.draw')
+          : result === 'win'
+            ? t('result.victory')
+            : t('result.defeat')}
       </h1>
       <div className="flex w-full gap-[9px]">
         <Stat value={correct} label={t('result.correct')} />
@@ -53,9 +61,11 @@ export function ResultOverlay({
         <Stat value={dealt} label={t('result.dealt')} />
       </div>
       <div className="flex w-full flex-col gap-[9px]">
-        <Button size="lg" onClick={onRematch}>
-          {t('result.rematch')}
-        </Button>
+        {onRematch && (
+          <Button size="lg" disabled={rematchDisabled} onClick={onRematch}>
+            {rematchLabel ?? t('result.rematch')}
+          </Button>
+        )}
         <Button variant="outline" size="md" onClick={onNewQuiz}>
           {t('result.newQuiz')}
         </Button>

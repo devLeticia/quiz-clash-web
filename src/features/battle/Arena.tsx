@@ -43,29 +43,37 @@ function DamagePopup({ damage, className }: { damage: number | null; className: 
 
 export function Arena({ state, myHero, rivalHero, myName, rivalName }: ArenaProps) {
   const { t } = useTranslation()
-  const { result, interstitial, locked, pickedCorrect, shake } = state
+  const { result, interstitial, locked, pickedCorrect, shake, rivalAnswered, awaitingRival } = state
 
   const rivalStatus = result
-    ? result === 'win'
-      ? t('battle.fallen')
-      : t('battle.victor')
+    ? result === 'draw'
+      ? t('battle.draw')
+      : result === 'win'
+        ? t('battle.fallen')
+        : t('battle.victor')
     : interstitial
       ? t('battle.rivalReady')
-      : locked
-        ? t('battle.roundOver')
-        : t('battle.rivalThinking')
+      : rivalAnswered
+        ? t('battle.rivalAnswered')
+        : locked && !awaitingRival
+          ? t('battle.roundOver')
+          : t('battle.rivalThinking')
 
   const myStatus = result
-    ? result === 'win'
-      ? t('battle.victor')
-      : t('battle.fallen')
+    ? result === 'draw'
+      ? t('battle.draw')
+      : result === 'win'
+        ? t('battle.victor')
+        : t('battle.fallen')
     : interstitial
       ? t('battle.getReady')
-      : locked
-        ? pickedCorrect
-          ? t('battle.struckFirst')
-          : t('battle.noStrike')
-        : t('battle.yourTurn')
+      : awaitingRival
+        ? t('battle.waitingRival')
+        : locked
+          ? pickedCorrect
+            ? t('battle.struckFirst')
+            : t('battle.noStrike')
+          : t('battle.yourTurn')
 
   return (
     <div className="relative mx-[22px] mt-3.5 h-[330px] flex-none">

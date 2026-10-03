@@ -22,16 +22,18 @@ export type BattleState = {
   myDamage: number | null
   rivalDamage: number | null
   shake: 'mine' | 'rival' | null
-  result: 'win' | 'lose' | null
+  result: 'win' | 'lose' | 'draw' | null
   correctCount: number
   dealt: number
   interstitial: boolean
   exiting: boolean
+  rivalAnswered: boolean
+  awaitingRival: boolean
 }
 
 const { baseDamage, roundSeconds, botDifficulty, revealStagger } = BATTLE_CONFIG
 
-const initialState: BattleState = {
+export const initialState: BattleState = {
   questionIndex: 0,
   myHp: 100,
   rivalHp: 100,
@@ -51,6 +53,8 @@ const initialState: BattleState = {
   dealt: 0,
   interstitial: true,
   exiting: false,
+  rivalAnswered: false,
+  awaitingRival: false,
 }
 
 export function useBattle(quiz: Quiz, myName: string, rivalName: string) {

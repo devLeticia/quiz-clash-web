@@ -1,7 +1,9 @@
+import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { Screen } from '@/components/Screen'
 import { Button } from '@/components/ui/button'
+import { leaveRoom } from '@/features/duel/room'
 import { HeroPicker } from '@/features/setup/HeroPicker'
 import { MaterialPicker } from '@/features/setup/MaterialPicker'
 import { LanguagePicker } from '@/features/settings/LanguagePicker'
@@ -13,6 +15,8 @@ export function HomePage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const ready = useGame((s) => hasMaterial(s.material))
+
+  useEffect(() => leaveRoom(), [])
 
   return (
     <Screen>
@@ -57,6 +61,12 @@ export function HomePage() {
               {t('home.needMaterial')}
             </p>
           )}
+          <Link
+            to="/join"
+            className="text-center font-mono text-[9px] leading-none font-semibold tracking-[.12em] text-label underline underline-offset-2"
+          >
+            {t('home.haveCode')}
+          </Link>
         </div>
       </div>
     </Screen>

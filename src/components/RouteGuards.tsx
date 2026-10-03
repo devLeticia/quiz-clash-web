@@ -1,4 +1,5 @@
 import { Navigate } from 'react-router'
+import { useRoom } from '@/features/duel/room'
 import { hasMaterial, useGame } from '@/stores/game'
 
 export function RequireMaterial({ children }: { children: React.ReactNode }) {
@@ -8,5 +9,6 @@ export function RequireMaterial({ children }: { children: React.ReactNode }) {
 
 export function RequireQuiz({ children }: { children: React.ReactNode }) {
   const quiz = useGame((s) => s.quiz)
-  return quiz ? children : <Navigate to="/" replace />
+  const code = useRoom((s) => s.code)
+  return quiz || code ? children : <Navigate to="/" replace />
 }
