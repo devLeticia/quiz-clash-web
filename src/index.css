@@ -5,6 +5,7 @@
 @theme {
   --font-sans: 'Archivo', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-tagline: 'Dosis', system-ui, sans-serif;
 
   --color-bg: #f6f5f2;
   --color-surface: #ffffff;
