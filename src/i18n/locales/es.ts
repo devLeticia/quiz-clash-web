@@ -31,7 +31,7 @@ export const es: typeof en = {
     sfx: 'Efectos de sonido',
   },
   generating: {
-    building: 'CREANDO TU QUIZ',
+    building: 'CREANDO TU QUIZ SOBRE',
     failed: 'NO SE PUDO CREAR TU QUIZ',
     back: 'Volver',
     ready: 'LISTO',

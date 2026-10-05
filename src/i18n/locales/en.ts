@@ -29,7 +29,7 @@ export const en = {
     sfx: 'Sound effects',
   },
   generating: {
-    building: 'BUILDING YOUR QUIZ',
+    building: 'BUILDING YOUR QUIZ ABOUT',
     failed: 'COULD NOT BUILD YOUR QUIZ',
     back: 'Back',
     ready: 'READY',

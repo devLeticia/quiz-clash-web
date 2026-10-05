@@ -31,7 +31,7 @@ export const pt: typeof en = {
     sfx: 'Efeitos sonoros',
   },
   generating: {
-    building: 'MONTANDO SEU QUIZ',
+    building: 'MONTANDO SEU QUIZ SOBRE',
     failed: 'NÃO FOI POSSÍVEL MONTAR SEU QUIZ',
     back: 'Voltar',
     ready: 'PRONTO',
