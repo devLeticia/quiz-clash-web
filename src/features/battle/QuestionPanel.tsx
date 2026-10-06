@@ -56,8 +56,8 @@ export function QuestionPanel({ state, question, onPick }: QuestionPanelProps) {
   const answered = locked && picked !== null
 
   return (
-    <div className="mx-[22px] mt-4 mb-[78px] flex min-h-0 flex-1 flex-col gap-[13px]">
-      <div className="flex items-center gap-[10px]">
+    <div className="relative z-2 mx-[22px] mt-4 mb-[78px] flex min-h-0 flex-1 flex-col gap-[13px] bg-bg">
+      <div className="relative -mb-[13px] flex items-center">
         <div className="h-[5px] flex-1 overflow-hidden rounded-[3px] bg-track shadow-track">
           <div
             className={cn(
@@ -67,14 +67,14 @@ export function QuestionPanel({ state, question, onPick }: QuestionPanelProps) {
             style={{ width: `${percent}%` }}
           />
         </div>
-        <span className="w-10 flex-none text-right font-mono text-xs leading-none font-semibold tracking-[.04em] text-data tabular-nums">
+        <span className="absolute right-0 bottom-full mb-[3px] font-mono text-[9px] leading-none font-semibold tracking-[.06em] text-label tabular-nums">
           {Math.ceil(timeLeft)}s
         </span>
       </div>
 
       <motion.p
         {...flip(questionVisible, exiting, 1.2, 0.7)}
-        className="m-0 text-[22px] leading-[1.26] font-semibold tracking-[-.015em] text-pretty"
+        className="m-0 pt-4 text-[22px] leading-[1.26] font-semibold tracking-[-.015em] text-pretty"
       >
         {question.question}
       </motion.p>
@@ -86,6 +86,7 @@ export function QuestionPanel({ state, question, onPick }: QuestionPanelProps) {
             <motion.button
               key={`${question.id}-${index}`}
               type="button"
+              data-option={index}
               disabled={locked}
               onClick={() => onPick(index)}
               {...flip(revealCount > index, exiting, 0.55, 0.34)}

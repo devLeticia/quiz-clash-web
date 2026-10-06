@@ -30,7 +30,7 @@ export function Intro({ onDone }: { onDone: () => void }) {
     <motion.div
       exit={{ opacity: 0 }}
       transition={{ duration: 0.5, ease: 'easeOut' }}
-      className="absolute inset-0 z-50 flex flex-col items-center justify-center bg-bg pb-32"
+      className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-bg pb-32"
     >
       <RiveComponent aria-label="Quiz Clash" className="aspect-[326/247] w-[330px]" />
       <p className="-mt-14 h-3 font-tagline text-[12px] leading-none font-semibold tracking-[.32em] whitespace-nowrap text-ink">

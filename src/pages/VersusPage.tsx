@@ -2,7 +2,7 @@ import { cn } from 'cn'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
-import { HeroArt } from '@/components/HeroArt'
+import { HeroBust } from '@/components/HeroBust'
 import { HpBar } from '@/components/HpBar'
 import { Screen } from '@/components/Screen'
 import { TopBar } from '@/components/TopBar'
@@ -16,17 +16,23 @@ function Fighter({
   role,
   name,
   mirrored,
+  className,
 }: {
   hero: number
   role: string
   name: string
   mirrored?: boolean
+  className?: string
 }) {
   return (
-    <div className={cn('flex items-center gap-3.5', mirrored && 'flex-row-reverse')}>
-      <div className="flex size-[132px] flex-none items-center justify-center overflow-hidden rounded-[14px] border border-line bg-surface">
-        <HeroArt hero={hero} className="size-[100px]" />
-      </div>
+    <div className={cn('flex items-center gap-3.5', mirrored && 'flex-row-reverse', className)}>
+      <HeroBust
+        hero={hero}
+        radius={14}
+        selected
+        flip={!!mirrored}
+        className="size-[132px] flex-none"
+      />
       <div className={cn('min-w-0 flex-1', mirrored && 'text-right')}>
         <p className="font-mono text-[9px] leading-none font-semibold tracking-[.16em] text-label">
           {role}
@@ -35,7 +41,7 @@ function Fighter({
           {name}
         </p>
         <div className="mt-[10px]">
-          <HpBar hp={100} fillClassName={mirrored ? 'bg-ink' : undefined} />
+          <HpBar hp={100} fillClassName="bg-ink" />
         </div>
         <p className="mt-1.5 font-mono text-[10px] leading-none font-semibold tracking-[.1em] text-data">
           HP 100 / 100
@@ -77,15 +83,23 @@ export function VersusPage() {
       />
 
       <div className="flex min-h-0 flex-1 flex-col justify-center gap-3 px-[22px]">
-        <Fighter hero={myHero} role={t('versus.you')} name={myName} />
-        <p className="text-center text-[40px] leading-none font-extrabold tracking-[.06em]">VS</p>
+        <Fighter
+          hero={myHero}
+          role={t('versus.you')}
+          name={myName}
+          className="animate-from-right [animation-delay:.15s]"
+        />
+        <p className="animate-vs-pop text-center text-[40px] leading-none font-extrabold tracking-[.06em] [animation-delay:1.05s]">
+          VS
+        </p>
         <Fighter
           hero={rivalHero}
           role={duel ? t('versus.rival') : t('versus.machine')}
           name={rivalName}
           mirrored
+          className="animate-from-left [animation-delay:.55s]"
         />
-        <div className="mt-3.5 flex justify-between gap-3 border-t border-line pt-3.5 font-mono text-[10px] leading-[1.4] font-semibold tracking-[.1em] text-data">
+        <div className="mt-3.5 flex animate-fade-up justify-between gap-3 border-t border-line pt-3.5 font-mono text-[10px] leading-[1.4] font-semibold tracking-[.1em] text-data [animation-delay:1.45s]">
           <span className="min-w-0 truncate">{duel ? title : materialLabel(material)}</span>
           <span className="flex-none">
             {t('versus.questions', {

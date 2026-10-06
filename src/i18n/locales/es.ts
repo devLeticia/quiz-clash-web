@@ -5,10 +5,9 @@ export const es: typeof en = {
     tagline: 'EL CONOCIMIENTO ES PODER',
     chooseHero: 'Elige tu héroe',
     pickMaterial: 'Elige qué estudiar',
-    required: 'OBLIGATORIO',
+    faceRival: 'Enfréntate a tu rival',
     build: 'Crear mi batalla',
-    needMaterial: 'AÑADE UN ARCHIVO O UN TEMA PARA CONTINUAR',
-    haveCode: 'TENGO UN CÓDIGO DE SALA',
+    haveCode: 'Unirse con un código de sala',
   },
   material: {
     upload: 'Sube tu material de estudio',

@@ -1,5 +1,5 @@
 export function hpBarColor(hp: number) {
-  if (hp > 60) return 'bg-success'
+  if (hp > 60) return 'bg-ink'
   if (hp > 30) return 'bg-warning'
   return 'bg-danger'
 }

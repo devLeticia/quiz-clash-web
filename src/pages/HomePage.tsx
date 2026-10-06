@@ -29,6 +29,17 @@ function WavyLine() {
   )
 }
 
+function Step({ number, children }: { number: string; children: React.ReactNode }) {
+  return (
+    <h2 className="flex items-baseline gap-2">
+      <span className="font-mono text-[10px] leading-none font-bold tracking-[.08em] text-faint">
+        {number}
+      </span>
+      <span className="text-[15px] leading-none font-semibold">{children}</span>
+    </h2>
+  )
+}
+
 export function HomePage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -44,7 +55,7 @@ export function HomePage() {
         </div>
         <div className="flex flex-none flex-col items-center">
           <h1>
-            <img src="/logos/logo-horizontal.svg" alt="Quiz Clash" className="h-[30px] w-auto" />
+            <img src="/logos/logo-horizontal.svg" alt="Quiz Clash" className="h-auto w-[200px]" />
           </h1>
           <p className="mt-2 flex w-0 min-w-full items-center gap-1.5 font-tagline text-[10px] leading-none font-semibold tracking-[.15em] whitespace-nowrap text-label">
             <WavyLine />
@@ -57,33 +68,26 @@ export function HomePage() {
         </div>
       </header>
 
-      <h2 className="mx-[22px] mt-[22px] flex-none text-[15px] leading-none font-semibold">
-        {t('home.chooseHero')}
-      </h2>
+      <div className="mx-[22px] mt-3.5 flex-none">
+        <Step number="01">{t('home.chooseHero')}</Step>
+      </div>
       <HeroPicker />
 
       <div className="mx-[22px] my-4 flex min-h-0 flex-1 flex-col gap-[10px]">
-        <div className="flex items-baseline justify-between">
-          <h2 className="text-[15px] leading-none font-semibold">{t('home.pickMaterial')}</h2>
-          <span className="font-mono text-[9px] leading-none font-semibold tracking-[.12em] text-faint">
-            {t('home.required')}
-          </span>
-        </div>
+        <div className="h-1.5" />
+        <Step number="02">{t('home.pickMaterial')}</Step>
         <MaterialPicker />
+        <div className="h-[10px]" />
+        <Step number="03">{t('home.faceRival')}</Step>
         <ModeToggle />
 
         <div className="mt-auto flex flex-col gap-[9px]">
           <Button disabled={!ready} onClick={() => navigate('/generating')}>
             {t('home.build')}
           </Button>
-          {!ready && (
-            <p className="text-center font-mono text-[9px] leading-none font-semibold tracking-[.12em] text-faint">
-              {t('home.needMaterial')}
-            </p>
-          )}
           <Link
             to="/join"
-            className="text-center font-mono text-[9px] leading-none font-semibold tracking-[.12em] text-label underline underline-offset-2"
+            className="flex min-h-11 items-center justify-center text-[15px] leading-none font-semibold text-ink underline decoration-transparent underline-offset-4 transition-[text-decoration-color] duration-200 hover:decoration-[rgb(27_27_32/.4)]"
           >
             {t('home.haveCode')}
           </Link>

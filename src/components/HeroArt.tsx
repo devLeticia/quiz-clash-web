@@ -2,10 +2,16 @@ import { cn } from 'cn'
 import { HEROES } from '@/features/heroes'
 
 export function HeroArt({ hero, className }: { hero: number; className?: string }) {
-  const { short, image } = HEROES[hero]
+  const { name, short, art } = HEROES[hero]
 
-  if (image) {
-    return <img src={image} alt={HEROES[hero].name} className={cn('object-contain', className)} />
+  if (art) {
+    return (
+      <img
+        src={art.head}
+        alt={name}
+        className={cn('object-contain', art.flip && '-scale-x-100', className)}
+      />
+    )
   }
 
   return (

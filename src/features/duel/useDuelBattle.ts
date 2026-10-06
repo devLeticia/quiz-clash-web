@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import i18n from '@/i18n'
 import { BATTLE_CONFIG } from '@/features/battle/config'
+import { drainSteps, VOLLEY_SHOTS, volleyEnd, volleyHit } from '@/features/battle/volley'
 import { type BattleState, initialState } from '@/features/battle/useBattle'
 import type { Question } from '@/lib/api'
 import { type RoundEnd, sendAnswer, serverNow, useRoom } from './room'
@@ -114,24 +115,30 @@ export function useDuelBattle(myName: string, rivalName: string) {
           main: i18n.t('battle.strikes', { name, damage: strike.damage }),
           sub: i18n.t('battle.roundOver'),
         }
-        if (mine) {
-          update({
-            rivalHp: Math.max(0, s.rivalHp - strike.damage),
-            rivalDamage: strike.damage,
-            shake: 'rival',
-            pickedCorrect: true,
-            dealt: s.dealt + strike.damage,
-            toast,
-          })
-        } else {
-          update({
-            myHp: Math.max(0, s.myHp - strike.damage),
-            myDamage: strike.damage,
-            shake: 'mine',
-            toast,
-          })
-        }
-        later(() => update({ rivalDamage: null, myDamage: null, shake: null }), strikeGap - 300)
+        const shots = VOLLEY_SHOTS.duel
+        const key = mine ? 'rivalHp' : 'myHp'
+        update({
+          volley: { from: mine ? 'mine' : 'rival', shots, id: (s.volley?.id ?? 0) + 1 },
+          pickedCorrect: mine ? true : s.pickedCorrect,
+          dealt: mine ? s.dealt + strike.damage : s.dealt,
+          toast,
+        })
+        later(
+          () =>
+            update(
+              mine
+                ? { rivalDamage: strike.damage, shake: 'rival' }
+                : { myDamage: strike.damage, shake: 'mine' },
+            ),
+          volleyHit,
+        )
+        drainSteps(
+          s[key],
+          Math.max(0, s[key] - strike.damage),
+          volleyHit,
+          volleyEnd(shots),
+        ).forEach(([hp, at]) => later(() => update({ [key]: hp }), at))
+        later(() => update({ rivalDamage: null, myDamage: null, shake: null }), strikeGap - 50)
       }, i * strikeGap)
     })
 

@@ -31,7 +31,7 @@ export function Interstitial({ visible, round, total, myShort, rivalShort }: Int
             scale: 0.97,
             transition: { duration: 0.6, ease: [0.2, 0.85, 0.2, 1] },
           }}
-          className="pointer-events-none absolute top-[378px] right-0 bottom-0 left-0 z-4 flex flex-col items-center justify-center gap-[10px] bg-[rgb(246_245_242/.96)] px-[34px] text-center backdrop-blur-[2px]"
+          className="pointer-events-none absolute top-[324px] right-0 bottom-0 left-0 z-4 flex flex-col items-center justify-center gap-[10px] bg-[rgb(246_245_242/.96)] px-[34px] text-center backdrop-blur-[2px]"
         >
           <p className="font-mono text-[10px] leading-none font-semibold tracking-[.14em] text-data">
             {first

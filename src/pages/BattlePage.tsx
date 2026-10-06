@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useEffectEvent, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { TopBar } from '@/components/TopBar'
@@ -7,7 +7,8 @@ import { BattleToast } from '@/features/battle/BattleToast'
 import { Interstitial } from '@/features/battle/Interstitial'
 import { QuestionPanel } from '@/features/battle/QuestionPanel'
 import { ResultOverlay } from '@/features/battle/ResultOverlay'
-import { type BattleState, useBattle } from '@/features/battle/useBattle'
+import { type BattleState, useBattle, type Volley } from '@/features/battle/useBattle'
+import { fireVolley } from '@/features/battle/volley'
 import {
   acceptRematch,
   failRematch,
@@ -18,7 +19,7 @@ import {
   useRoom,
 } from '@/features/duel/room'
 import { useDuelBattle } from '@/features/duel/useDuelBattle'
-import { HEROES } from '@/features/heroes'
+import { HEROES, heroShot } from '@/features/heroes'
 import type { Question } from '@/lib/api'
 import { generateQuiz, useGame, usePlayers } from '@/stores/game'
 
@@ -34,6 +35,26 @@ type BattleViewProps = {
 function BattleView({ state, question, total, roomLabel, onPick, overlay }: BattleViewProps) {
   const { t } = useTranslation()
   const { myHero, rivalHero, myName, rivalName } = usePlayers()
+  const fx = useRef<HTMLDivElement>(null)
+
+  const onVolley = useEffectEvent((volley: Volley) => {
+    const layer = fx.current
+    const view = layer?.parentElement
+    if (!layer || !view) return
+    const mine = volley.from === 'mine'
+    const source = mine
+      ? (view.querySelector(`[data-option="${state.picked}"]`) ??
+        view.querySelector('[data-hero="me"]'))
+      : view.querySelector('[data-hero="rival"]')
+    const target = view.querySelector(mine ? '[data-hero="rival"]' : '[data-hero="me"]')
+    if (source && target) {
+      fireVolley(layer, source, target, heroShot(mine ? myHero : rivalHero), volley.shots)
+    }
+  })
+
+  useEffect(() => {
+    if (state.volley) onVolley(state.volley)
+  }, [state.volley])
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -58,6 +79,8 @@ function BattleView({ state, question, total, roomLabel, onPick, overlay }: Batt
       />
 
       {question && <QuestionPanel state={state} question={question} onPick={onPick} />}
+
+      <div ref={fx} className="pointer-events-none absolute inset-0 z-3 overflow-hidden" />
 
       <BattleToast toast={state.interstitial ? null : state.toast} />
 

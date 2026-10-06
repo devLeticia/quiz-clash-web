@@ -17,7 +17,7 @@ export function ModeToggle() {
       aria-label={t('mode.label')}
       value={mode}
       onValueChange={(value) => setMode(value as Mode)}
-      className="mt-[3px] flex gap-[9px]"
+      className="flex gap-[9px]"
     >
       {MODES.map((m) => (
         <RadioGroupPrimitive.Item

@@ -4,8 +4,11 @@ import { type AnswerResult, submitAnswer } from '@/lib/api'
 import { randomBetween } from '@/lib/random'
 import type { Quiz } from '@/stores/game'
 import { BATTLE_CONFIG, BOT_STRIKE_RANGE } from './config'
+import { drainSteps, VOLLEY_SHOTS, volleyEnd, volleyHit } from './volley'
 
 export type Toast = { main: string; sub: string }
+
+export type Volley = { from: 'mine' | 'rival'; shots: number; id: number }
 
 export type BattleState = {
   questionIndex: number
@@ -29,6 +32,7 @@ export type BattleState = {
   exiting: boolean
   rivalAnswered: boolean
   awaitingRival: boolean
+  volley: Volley | null
 }
 
 const { baseDamage, roundSeconds, botDifficulty, revealStagger } = BATTLE_CONFIG
@@ -55,6 +59,7 @@ export const initialState: BattleState = {
   exiting: false,
   rivalAnswered: false,
   awaitingRival: false,
+  volley: null,
 }
 
 export function useBattle(quiz: Quiz, myName: string, rivalName: string) {
@@ -74,6 +79,12 @@ export function useBattle(quiz: Quiz, myName: string, rivalName: string) {
     const timer = window.setTimeout(fn, ms)
     timers.current.push(timer)
     return timer
+  }
+
+  function drain(key: 'myHp' | 'rivalHp', from: number, to: number, end: number) {
+    drainSteps(from, to, volleyHit, end).forEach(([hp, at]) =>
+      later(() => update({ [key]: hp }), at),
+    )
   }
 
   function clearAll() {
@@ -181,12 +192,11 @@ export function useBattle(quiz: Quiz, myName: string, rivalName: string) {
     clearInterval(clock.current)
     const damage = baseDamage + Math.round((10 * Math.max(0, s.timeLeft)) / roundSeconds)
     const rivalHp = Math.max(0, s.rivalHp - damage)
+    const end = volleyEnd(VOLLEY_SHOTS.mine)
     update({
       pickedCorrect: true,
       correctIndex: correctOptionIndex,
-      rivalHp,
-      rivalDamage: damage,
-      shake: 'rival',
+      volley: { from: 'mine', shots: VOLLEY_SHOTS.mine, id: (s.volley?.id ?? 0) + 1 },
       correctCount: s.correctCount + 1,
       dealt: s.dealt + damage,
       toast: {
@@ -194,8 +204,10 @@ export function useBattle(quiz: Quiz, myName: string, rivalName: string) {
         sub: i18n.t('battle.rivalAnswering'),
       },
     })
-    later(() => update({ rivalDamage: null, shake: null }), 1500)
-    later(() => (rivalHp <= 0 ? finish('win') : next()), 2000)
+    later(() => update({ rivalDamage: damage, shake: 'rival' }), volleyHit)
+    drain('rivalHp', s.rivalHp, rivalHp, end)
+    later(() => update({ rivalDamage: null, shake: null }), end + 300)
+    later(() => (rivalHp <= 0 ? finish('win') : next()), end + 900)
   }
 
   function rivalStrike() {
@@ -203,20 +215,21 @@ export function useBattle(quiz: Quiz, myName: string, rivalName: string) {
     if (s.locked || s.result) return
     const damage = Math.floor(randomBetween(18, 26))
     const myHp = Math.max(0, s.myHp - damage)
+    const end = volleyEnd(VOLLEY_SHOTS.rival)
     update({
-      myHp,
-      myDamage: damage,
-      shake: 'mine',
+      volley: { from: 'rival', shots: VOLLEY_SHOTS.rival, id: (s.volley?.id ?? 0) + 1 },
       toast: {
         main: i18n.t('battle.strikes', { name: rivalName, damage }),
         sub: i18n.t('battle.youCanAnswer'),
       },
     })
-    later(() => update({ myDamage: null, shake: null }), 1500)
+    later(() => update({ myDamage: damage, shake: 'mine' }), volleyHit)
+    drain('myHp', s.myHp, myHp, end)
+    later(() => update({ myDamage: null, shake: null }), end + 300)
     if (myHp <= 0) {
       clearInterval(clock.current)
       update({ locked: true })
-      later(() => finish('lose'), 2200)
+      later(() => finish('lose'), end + 700)
     }
   }
 

@@ -8,7 +8,7 @@ export function AppShell() {
   const finishIntro = useCallback(() => setIntro(false), [])
 
   return (
-    <div className="relative flex h-[max(720px,min(820px,100dvh))] w-[min(390px,100vw)] flex-none flex-col overflow-hidden bg-bg text-ink">
+    <div className="relative flex h-[max(720px,min(820px,100dvh))] w-[min(390px,100vw)] flex-none flex-col bg-bg text-ink">
       <Outlet />
       <AnimatePresence>{intro && <Intro onDone={finishIntro} />}</AnimatePresence>
     </div>

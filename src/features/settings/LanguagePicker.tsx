@@ -37,7 +37,7 @@ export function LanguagePicker() {
         <DropdownMenu.Content
           align="end"
           sideOffset={8}
-          className="flex min-w-[120px] flex-col gap-0.5 rounded-xl border border-line bg-surface p-1 shadow-[0_8px_20px_rgb(27_27_32/.14)]"
+          className="z-50 flex min-w-[120px] flex-col gap-0.5 rounded-xl border border-line bg-surface p-1 shadow-[0_8px_20px_rgb(27_27_32/.14)]"
         >
           {LANGUAGES.map((l) => (
             <DropdownMenu.Item

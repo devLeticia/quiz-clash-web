@@ -3,10 +3,9 @@ export const en = {
     tagline: 'KNOWLEDGE IS POWER',
     chooseHero: 'Choose your hero',
     pickMaterial: 'Pick what to study',
-    required: 'REQUIRED',
+    faceRival: 'Face your rival',
     build: 'Build my battle',
-    needMaterial: 'ADD A FILE OR A SUBJECT TO CONTINUE',
-    haveCode: 'I HAVE A ROOM CODE',
+    haveCode: 'Join with a room code',
   },
   material: {
     upload: 'Upload your study material',
