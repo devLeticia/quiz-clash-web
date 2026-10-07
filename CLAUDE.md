@@ -19,7 +19,7 @@ Frontend for Quiz Clash: generate a quiz from any content, then battle an oppone
 
 ## Backend
 
-FastAPI app at `../quiz-clash` (`C:\Users\letic\quiz-clash`), base URL from `VITE_API_URL`.
+FastAPI app at `../quiz-clash-api` (`C:\Users\letic\quiz-clash-api`), base URL from `VITE_API_URL`.
 
 - `POST /quiz/from-topic|from-url|from-text` (JSON) and `/quiz/from-document|from-image|from-audio` (multipart) → `{ quiz_id, requested_questions, warning, questions: [{ id, question, options }] }`
 - `POST /quiz/{quiz_id}/participants` → `{ access_token }` (max 2 per quiz)

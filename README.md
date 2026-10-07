@@ -12,7 +12,7 @@ cp .env.example .env
 pnpm dev
 ```
 
-The app runs at http://localhost:5173 and expects the [Quiz Clash API](../quiz-clash) at `VITE_API_URL`.
+The app runs at http://localhost:5173 and expects the [Quiz Clash API](../quiz-clash-api) at `VITE_API_URL`.
 
 ## Scripts
 
