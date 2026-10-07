@@ -6,6 +6,7 @@ import { GeneratingPage } from '@/pages/GeneratingPage'
 import { HomePage } from '@/pages/HomePage'
 import { JoinPage } from '@/pages/JoinPage'
 import { LobbyPage } from '@/pages/LobbyPage'
+import { PreviewPage } from '@/pages/PreviewPage'
 import { VersusPage } from '@/pages/VersusPage'
 
 export const router = createBrowserRouter([
@@ -46,6 +47,7 @@ export const router = createBrowserRouter([
           </RequireQuiz>
         ),
       },
+      ...(import.meta.env.DEV ? [{ path: '/preview/:screen', element: <PreviewPage /> }] : []),
       { path: '*', element: <Navigate to="/" replace /> },
     ],
   },

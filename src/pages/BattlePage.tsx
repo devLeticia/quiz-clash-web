@@ -33,7 +33,14 @@ type BattleViewProps = {
   overlay: React.ReactNode
 }
 
-function BattleView({ state, question, total, roomLabel, onPick, overlay }: BattleViewProps) {
+export function BattleView({
+  state,
+  question,
+  total,
+  roomLabel,
+  onPick,
+  overlay,
+}: BattleViewProps) {
   const { t } = useTranslation()
   const { myHero, rivalHero, myName, rivalName } = usePlayers()
   const fx = useRef<HTMLDivElement>(null)
