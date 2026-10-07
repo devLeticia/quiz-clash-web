@@ -7,6 +7,12 @@ export type Pose = {
   mirror: boolean
 }
 
+export type Mood = {
+  src: string
+  face: [number, number]
+  aspect: number
+}
+
 export type Artwork = {
   head: string
   headHeight: number
@@ -15,6 +21,7 @@ export type Artwork = {
   flip: boolean
   me: Pose
   rival: Pose
+  cry: Mood
   neon: [string, string, string]
   shot: string
   soft: string
@@ -27,20 +34,12 @@ export type Hero = {
   art?: Artwork
 }
 
-const kaiPose = {
-  src: '/heroes/kai-battle.webp',
-  width: 150,
-  aspect: 1,
-  waist: 1,
-  offset: -8,
-}
-
 const druidPose = {
   src: '/heroes/druid-battle.webp',
-  width: 180,
-  aspect: 1313 / 981,
-  waist: 0.6,
-  offset: -16,
+  width: 124,
+  aspect: 1.5,
+  waist: 1,
+  offset: -10,
 }
 
 export const HEROES: Hero[] = [
@@ -69,6 +68,7 @@ export const HEROES: Hero[] = [
         offset: -30,
         mirror: true,
       },
+      cry: { src: '/heroes/ada-cry.webp', face: [0.52, 0.31], aspect: 1.5 },
       neon: ['#39ff88', '#00d47e', '#b6ff3b'],
       shot: '#00d47e',
       soft: '#dcefe2',
@@ -84,8 +84,23 @@ export const HEROES: Hero[] = [
       headRatio: 375 / 466,
       faceX: 0.55,
       flip: true,
-      me: { ...kaiPose, mirror: false },
-      rival: { ...kaiPose, mirror: true },
+      me: {
+        src: '/heroes/kai-back.webp',
+        width: 190,
+        aspect: 1.5,
+        waist: 0.56,
+        offset: -30,
+        mirror: true,
+      },
+      rival: {
+        src: '/heroes/kai-battle.webp',
+        width: 150,
+        aspect: 1,
+        waist: 1,
+        offset: -8,
+        mirror: true,
+      },
+      cry: { src: '/heroes/kai-cry.webp', face: [0.6, 0.3], aspect: 1.5 },
       neon: ['#2ee6ff', '#3a7bff', '#8a5cff'],
       shot: '#1fa8ff',
       soft: '#dde8f8',
@@ -97,16 +112,17 @@ export const HEROES: Hero[] = [
     short: 'DRUID',
     art: {
       head: '/heroes/druid-head.webp',
-      headHeight: 112,
-      headRatio: 672 / 974,
-      faceX: 0.56,
+      headHeight: 128,
+      headRatio: 779 / 1024,
+      faceX: 0.52,
       flip: false,
       me: { ...druidPose, mirror: false },
       rival: { ...druidPose, mirror: true },
-      neon: ['#d26bff', '#9b3dff', '#ff5cc8'],
-      shot: '#c04dff',
-      soft: '#ece0f5',
-      ink: '#5b2a86',
+      cry: { src: '/heroes/druid-cry.webp', face: [0.52, 0.3], aspect: 1250 / 1280 },
+      neon: ['#e94cff', '#a63cff', '#ff4fc8'],
+      shot: '#d63cff',
+      soft: '#efe2f6',
+      ink: '#6a2d91',
     },
   },
 ]

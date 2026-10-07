@@ -83,6 +83,9 @@ export function VersusPage() {
       />
 
       <div className="flex min-h-0 flex-1 flex-col justify-center gap-3 px-[22px]">
+        <h1 className="mb-[22px] animate-fade-up text-center text-[28px] leading-[1.1] font-extrabold tracking-[-.02em] text-balance [animation-duration:.6s] [animation-timing-function:var(--ease-out-soft)]">
+          {t('versus.title')}
+        </h1>
         <Fighter
           hero={myHero}
           role={t('versus.you')}

@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useRef } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { TopBar } from '@/components/TopBar'
@@ -7,6 +7,7 @@ import { BattleToast } from '@/features/battle/BattleToast'
 import { Interstitial } from '@/features/battle/Interstitial'
 import { QuestionPanel } from '@/features/battle/QuestionPanel'
 import { ResultOverlay } from '@/features/battle/ResultOverlay'
+import { RivalLeftOverlay } from '@/features/battle/RivalLeftOverlay'
 import { type BattleState, useBattle, type Volley } from '@/features/battle/useBattle'
 import { fireVolley } from '@/features/battle/volley'
 import {
@@ -21,7 +22,7 @@ import {
 import { useDuelBattle } from '@/features/duel/useDuelBattle'
 import { HEROES, heroShot } from '@/features/heroes'
 import type { Question } from '@/lib/api'
-import { generateQuiz, useGame, usePlayers } from '@/stores/game'
+import { generateQuiz, materialLabel, useGame, usePlayers } from '@/stores/game'
 
 type BattleViewProps = {
   state: BattleState
@@ -100,9 +101,10 @@ function BattleView({ state, question, total, roomLabel, onPick, overlay }: Batt
 function SoloBattle() {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const { quiz, reset } = useGame()
+  const { quiz, material, reset } = useGame()
   const { myName, rivalName } = usePlayers()
   const { state, question, total, pick } = useBattle(quiz!, myName, rivalName)
+  const [startedAt] = useState(() => Date.now())
 
   function newQuiz() {
     reset()
@@ -117,19 +119,13 @@ function SoloBattle() {
       roomLabel={t('battle.vsMachine')}
       onPick={pick}
       overlay={
-        state.result && (
-          <ResultOverlay
-            result={state.result}
-            headline={t('result.fell', {
-              name: (state.result === 'win' ? rivalName : myName).toUpperCase(),
-            })}
-            correct={`${state.correctCount}/${state.questionIndex + 1}`}
-            hpLeft={state.myHp}
-            dealt={state.dealt}
-            onRematch={() => navigate('/generating')}
-            onNewQuiz={newQuiz}
-          />
-        )
+        <ResultOverlay
+          state={state}
+          topic={materialLabel(material)}
+          startedAt={startedAt}
+          onRematch={() => navigate('/generating')}
+          onNewQuiz={newQuiz}
+        />
       }
     />
   )
@@ -139,10 +135,12 @@ function DuelBattle() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { material, reset, setQuiz } = useGame()
-  const { code, total, startsAt, rematch, rematchBy, opponentLeft, myId } = useRoom()
+  const { code, title, total, startsAt, rematch, rematchBy, opponentLeft, myId } = useRoom()
   const { me } = useMe()
   const { myName, rivalName } = usePlayers()
   const { state, question, pick, reason } = useDuelBattle(myName, rivalName)
+  const [startedAt] = useState(() => Date.now())
+  const [claimed, setClaimed] = useState(false)
   const matchStartsAt = useRef(startsAt)
   const generating = useRef(false)
   const host = me?.host ?? false
@@ -172,17 +170,6 @@ function DuelBattle() {
     navigate('/')
   }
 
-  const headline =
-    reason === 'forfeit'
-      ? t('result.fled')
-      : reason === 'disconnected'
-        ? t('result.disconnected')
-        : state.result === 'draw'
-          ? t('result.bothStanding')
-          : t('result.fell', {
-              name: (state.result === 'win' ? rivalName : myName).toUpperCase(),
-            })
-
   const canRequest = state.result !== 'win'
   const rematchButton =
     opponentLeft || reason === 'forfeit' || reason === 'disconnected'
@@ -208,13 +195,19 @@ function DuelBattle() {
       roomLabel={t('battle.room', { code })}
       onPick={pick}
       overlay={
-        state.result && (
+        reason === 'forfeit' && state.result === 'win' && !claimed ? (
+          <RivalLeftOverlay
+            rivalName={rivalName}
+            onClaim={() => setClaimed(true)}
+            onLeave={newQuiz}
+          />
+        ) : (
           <ResultOverlay
-            result={state.result}
-            headline={headline}
-            correct={`${state.correctCount}/${state.questionIndex + 1}`}
-            hpLeft={state.myHp}
-            dealt={state.dealt}
+            state={state}
+            topic={title}
+            startedAt={startedAt}
+            forfeit={reason === 'forfeit'}
+            note={reason === 'disconnected' ? t('result.disconnected') : undefined}
             rematchLabel={rematchButton?.label}
             rematchDisabled={rematchButton?.disabled}
             onRematch={rematchButton ? (rematchButton.onClick ?? (() => {})) : undefined}

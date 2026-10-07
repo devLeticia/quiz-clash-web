@@ -28,6 +28,8 @@ export type BattleState = {
   result: 'win' | 'lose' | 'draw' | null
   correctCount: number
   dealt: number
+  rivalHits: number
+  rivalDealt: number
   interstitial: boolean
   exiting: boolean
   rivalAnswered: boolean
@@ -55,6 +57,8 @@ export const initialState: BattleState = {
   result: null,
   correctCount: 0,
   dealt: 0,
+  rivalHits: 0,
+  rivalDealt: 0,
   interstitial: true,
   exiting: false,
   rivalAnswered: false,
@@ -218,6 +222,8 @@ export function useBattle(quiz: Quiz, myName: string, rivalName: string) {
     const end = volleyEnd(VOLLEY_SHOTS.rival)
     update({
       volley: { from: 'rival', shots: VOLLEY_SHOTS.rival, id: (s.volley?.id ?? 0) + 1 },
+      rivalHits: s.rivalHits + 1,
+      rivalDealt: s.rivalDealt + damage,
       toast: {
         main: i18n.t('battle.strikes', { name: rivalName, damage }),
         sub: i18n.t('battle.youCanAnswer'),

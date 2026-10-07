@@ -2,32 +2,30 @@ import { cn } from 'cn'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
-import { HeroArt } from '@/components/HeroArt'
+import { LobbyAvatar } from '@/components/LobbyAvatar'
 import { Screen } from '@/components/Screen'
 import { TopBar } from '@/components/TopBar'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { leaveRoom, sendProfile, startMatch, useMe, useRoom } from '@/features/duel/room'
-import { HEROES } from '@/features/heroes'
+import { HEROES, rivalHeroIndex } from '@/features/heroes'
 import { useGame } from '@/stores/game'
-
-function Thumb({ hero }: { hero: number | null }) {
-  return (
-    <div className="flex size-[52px] flex-none items-center justify-center overflow-hidden rounded-[10px] bg-[#faf9f6]">
-      {hero !== null && <HeroArt hero={hero} className="size-11" />}
-    </div>
-  )
-}
 
 export function LobbyPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const { hero, nickname, setNickname, reset } = useGame()
+  const { hero, nickname, setHero, setNickname, reset } = useGame()
   const { code, startsAt, closed } = useRoom()
   const { me, rival } = useMe()
   const host = me?.host ?? false
   const [copied, setCopied] = useState<'code' | 'link' | null>(null)
   const [starting, setStarting] = useState(false)
+
+  const hostHero = me && !host ? rival?.hero : undefined
+
+  useEffect(() => {
+    if (hostHero !== undefined) setHero(rivalHeroIndex(hostHero))
+  }, [hostHero, setHero])
 
   useEffect(() => {
     sendProfile(nickname.trim(), hero)
@@ -103,7 +101,7 @@ export function LobbyPage() {
 
         <div className="flex flex-col gap-[9px]">
           <div className="flex items-center gap-3 rounded-[14px] border border-line bg-surface px-3.5 py-3">
-            <Thumb hero={hero} />
+            <LobbyAvatar hero={hero} lit flip={false} />
             <div className="min-w-0 flex-1">
               <Input
                 value={nickname}
@@ -117,7 +115,7 @@ export function LobbyPage() {
                 {t(host ? 'lobby.host' : 'lobby.youGuest', { hero: HEROES[hero].short })}
               </p>
             </div>
-            <span className="font-mono text-[9px] leading-none font-semibold tracking-[.12em] text-success">
+            <span className="font-mono text-[9px] leading-none font-semibold tracking-[.12em] text-success-light">
               {t('lobby.ready')}
             </span>
           </div>
@@ -130,7 +128,7 @@ export function LobbyPage() {
                 : 'border-[1.5px] border-dashed border-[rgb(27_27_32/.22)] bg-transparent',
             )}
           >
-            <Thumb hero={rival ? rival.hero : null} />
+            <LobbyAvatar hero={rival ? rival.hero : rivalHeroIndex(hero)} lit={!!rival} flip />
             <div className="flex-1">
               <p className="text-base leading-none font-semibold">
                 {rival ? rival.nickname || HEROES[rival.hero].name : t('lobby.emptySeat')}
@@ -146,7 +144,7 @@ export function LobbyPage() {
             <span
               className={cn(
                 'font-mono text-[9px] leading-none font-semibold tracking-[.12em]',
-                rival ? 'text-success' : 'text-faint',
+                rival ? 'text-success-light' : 'text-faint',
               )}
             >
               {rival ? t('lobby.ready') : '· · ·'}

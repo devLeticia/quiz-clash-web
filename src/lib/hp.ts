@@ -5,7 +5,7 @@ export function hpBarColor(hp: number) {
 }
 
 export function hpTextColor(hp: number) {
-  if (hp > 60) return 'text-success'
+  if (hp > 60) return 'text-success-light'
   if (hp > 30) return 'text-warning-ink'
   return 'text-danger'
 }

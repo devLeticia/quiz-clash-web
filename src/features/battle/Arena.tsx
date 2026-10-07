@@ -165,7 +165,7 @@ export function Arena({ state, myHero, rivalHero, myName, rivalName }: ArenaProp
 
       <DamagePopup
         damage={state.rivalDamage}
-        className="top-24 right-[140px] rotate-[-8deg] text-success"
+        className="top-24 right-[140px] rotate-[-8deg] text-success-light"
       />
       <DamagePopup
         damage={state.myDamage}
@@ -185,7 +185,7 @@ export function Arena({ state, myHero, rivalHero, myName, rivalName }: ArenaProp
         <div className="mt-2">
           <HpBar hp={state.myHp} />
         </div>
-        <p className="mt-1.5 text-right font-mono text-[9px] leading-[1.4] font-semibold tracking-[.13em] text-success-ink">
+        <p className="mt-1.5 text-right font-mono text-[9px] leading-[1.4] font-semibold tracking-[.13em] text-success">
           {myStatus}
         </p>
       </div>

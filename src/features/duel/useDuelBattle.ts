@@ -121,6 +121,8 @@ export function useDuelBattle(myName: string, rivalName: string) {
           volley: { from: mine ? 'mine' : 'rival', shots, id: (s.volley?.id ?? 0) + 1 },
           pickedCorrect: mine ? true : s.pickedCorrect,
           dealt: mine ? s.dealt + strike.damage : s.dealt,
+          rivalHits: mine ? s.rivalHits : s.rivalHits + 1,
+          rivalDealt: mine ? s.rivalDealt : s.rivalDealt + strike.damage,
           toast,
         })
         later(

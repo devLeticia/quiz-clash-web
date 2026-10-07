@@ -11,24 +11,6 @@ import { SoundToggles } from '@/features/settings/SoundToggles'
 import { ModeToggle } from '@/features/setup/ModeToggle'
 import { hasMaterial, useGame } from '@/stores/game'
 
-function WavyLine() {
-  return (
-    <svg
-      viewBox="0 3 94 3"
-      preserveAspectRatio="none"
-      fill="none"
-      className="h-[3px] min-w-3 flex-1"
-      aria-hidden
-    >
-      <path
-        d="M0.0214844 4.2893C6.33021 4.01948 11.3772 3.58777 17.6859 3.91155C23.9946 4.23533 29.0416 5.04478 35.3503 4.721C41.6591 4.39722 46.706 3.6957 53.0148 3.96552C59.3235 4.23533 65.6322 4.88289 71.9409 4.61307C79.5114 4.34326 85.8201 3.91155 94.0215 4.2893"
-        stroke="currentColor"
-        vectorEffect="non-scaling-stroke"
-      />
-    </svg>
-  )
-}
-
 function Step({ number, children }: { number: string; children: React.ReactNode }) {
   return (
     <h2 className="flex items-baseline gap-2">
@@ -53,16 +35,9 @@ export function HomePage() {
         <div className="flex min-w-0 flex-1 justify-start">
           <SoundToggles />
         </div>
-        <div className="flex flex-none flex-col items-center">
-          <h1>
-            <img src="/logos/logo-horizontal.svg" alt="Quiz Clash" className="h-auto w-[200px]" />
-          </h1>
-          <p className="mt-2 flex w-0 min-w-full items-center gap-1.5 font-tagline text-[10px] leading-none font-semibold tracking-[.15em] whitespace-nowrap text-label">
-            <WavyLine />
-            {t('home.tagline')}
-            <WavyLine />
-          </p>
-        </div>
+        <h1 className="flex-none">
+          <img src="/logos/logo-horizontal.svg" alt="Quiz Clash" className="h-auto w-[200px]" />
+        </h1>
         <div className="flex min-w-0 flex-1 justify-end">
           <LanguagePicker />
         </div>
@@ -82,12 +57,12 @@ export function HomePage() {
         <ModeToggle />
 
         <div className="mt-auto flex flex-col gap-[9px]">
-          <Button disabled={!ready} onClick={() => navigate('/generating')}>
+          <Button disabled={!ready} onClick={() => navigate('/generating')} className="text-[17px]">
             {t('home.build')}
           </Button>
           <Link
             to="/join"
-            className="flex min-h-11 items-center justify-center text-[15px] leading-none font-semibold text-ink underline decoration-transparent underline-offset-4 transition-[text-decoration-color] duration-200 hover:decoration-[rgb(27_27_32/.4)]"
+            className="flex min-h-11 items-center justify-center text-[17px] leading-none font-semibold text-ink underline decoration-transparent underline-offset-4 transition-[text-decoration-color] duration-200 hover:decoration-[rgb(27_27_32/.4)]"
           >
             {t('home.haveCode')}
           </Link>

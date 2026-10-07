@@ -38,7 +38,7 @@ function optionClass(index: number, state: BattleState) {
       : 'border-danger bg-danger font-semibold text-white'
   }
   if (picked !== null && index === correctIndex) {
-    return 'border-[1.5px] border-dashed border-success bg-surface font-semibold text-success-ink'
+    return 'border-[1.5px] border-dashed border-success-light bg-surface font-semibold text-success'
   }
   return 'border-[rgb(27_27_32/.08)] bg-surface text-faint'
 }
@@ -101,7 +101,7 @@ export function QuestionPanel({ state, question, onPick }: QuestionPanelProps) {
                   answered && picked === index
                     ? 'text-white/80'
                     : showCorrect
-                      ? 'text-success-ink'
+                      ? 'text-success'
                       : 'text-label-2',
                 )}
               >
@@ -109,7 +109,7 @@ export function QuestionPanel({ state, question, onPick }: QuestionPanelProps) {
               </span>
               {text}
               {showCorrect && (
-                <span className="ml-auto font-mono text-[9px] font-semibold tracking-[.12em] text-success-ink">
+                <span className="ml-auto font-mono text-[9px] font-semibold tracking-[.12em] text-success">
                   {t('battle.correct')}
                 </span>
               )}

@@ -1,24 +1,35 @@
 import { motion } from 'motion/react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { FaceCrop } from '@/components/FaceCrop'
+import { HeroBust } from '@/components/HeroBust'
 import { Button } from '@/components/ui/button'
+import { HEROES } from '@/features/heroes'
+import { usePlayers } from '@/stores/game'
+import type { BattleState } from './useBattle'
 
 type ResultOverlayProps = {
-  result: 'win' | 'lose' | 'draw'
-  headline: string
-  correct: string
-  hpLeft: number
-  dealt: number
+  state: BattleState
+  topic: string
+  startedAt: number
+  forfeit?: boolean
+  note?: string
   rematchLabel?: string
   rematchDisabled?: boolean
   onRematch?: () => void
   onNewQuiz: () => void
 }
 
+function formatTime(ms: number) {
+  const seconds = Math.max(0, Math.round(ms / 1000))
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
+}
+
 function Stat({ value, label }: { value: string | number; label: string }) {
   return (
-    <div className="flex-1 rounded-xl border border-line-2 bg-surface p-3 text-center">
-      <p className="text-2xl leading-none font-extrabold">{value}</p>
-      <p className="mt-1.5 font-mono text-[9px] font-semibold tracking-[.1em] text-label">
+    <div className="min-w-0 flex-1">
+      <p className="text-[22px] leading-none font-extrabold tracking-[-.01em]">{value}</p>
+      <p className="mt-1.5 font-mono text-[8px] leading-none font-semibold tracking-[.1em] text-label">
         {label}
       </p>
     </div>
@@ -26,17 +37,65 @@ function Stat({ value, label }: { value: string | number; label: string }) {
 }
 
 export function ResultOverlay({
-  result,
-  headline,
-  correct,
-  hpLeft,
-  dealt,
+  state,
+  topic,
+  startedAt,
+  forfeit,
+  note,
   rematchLabel,
   rematchDisabled,
   onRematch,
   onNewQuiz,
 }: ResultOverlayProps) {
   const { t } = useTranslation()
+  const { duel, myHero, rivalHero, myName, rivalName } = usePlayers()
+  const [duration] = useState(() => Date.now() - startedAt)
+  const [copied, setCopied] = useState(false)
+  const { result } = state
+  const answered = state.questionIndex + 1
+  const won = result !== 'lose'
+
+  const mine = {
+    hero: myHero,
+    name: myName,
+    correct: `${state.correctCount}/${answered}`,
+    hp: state.myHp,
+    dealt: state.dealt,
+  }
+  const theirs = {
+    hero: rivalHero,
+    name: rivalName,
+    correct: `${state.rivalHits}/${answered}`,
+    hp: state.rivalHp,
+    dealt: state.rivalDealt,
+  }
+  const winner = won ? mine : theirs
+  const loser = won ? theirs : mine
+  const time = formatTime(duration)
+
+  const role = won
+    ? forfeit
+      ? t('result.byForfeit')
+      : t('versus.you')
+    : duel
+      ? t('versus.rival')
+      : t('versus.machine')
+
+  useEffect(() => {
+    if (!copied) return
+    const timer = setTimeout(() => setCopied(false), 1800)
+    return () => clearTimeout(timer)
+  }, [copied])
+
+  async function share() {
+    const text = t('result.shareText', { rival: rivalName, topic, correct: mine.correct, time })
+    if (navigator.share) {
+      await navigator.share({ title: 'Quiz Clash', text }).catch(() => {})
+      return
+    }
+    await navigator.clipboard.writeText(text)
+    setCopied(true)
+  }
 
   return (
     <motion.div
@@ -45,28 +104,99 @@ export function ResultOverlay({
       transition={{ duration: 0.4 }}
       className="absolute inset-0 z-5 flex flex-col items-center justify-center gap-4 bg-[rgb(246_245_242/.93)] px-[30px] backdrop-blur-[3px]"
     >
-      <p className="font-mono text-[10px] leading-none font-semibold tracking-[.16em] text-label">
-        {headline}
-      </p>
-      <h1 className="text-[44px] leading-none font-extrabold tracking-[-.03em]">
-        {result === 'draw'
-          ? t('result.draw')
-          : result === 'win'
-            ? t('result.victory')
-            : t('result.defeat')}
-      </h1>
-      <div className="flex w-full gap-[9px]">
-        <Stat value={correct} label={t('result.correct')} />
-        <Stat value={hpLeft} label={t('result.hpLeft')} />
-        <Stat value={dealt} label={t('result.dealt')} />
+      <div className="mb-1.5 flex max-w-full flex-col items-center gap-[10px]">
+        <h1 className="text-[46px] leading-none font-extrabold tracking-[-.03em]">
+          {result === 'draw'
+            ? t('result.draw')
+            : result === 'win'
+              ? t('result.victory')
+              : t('result.defeat')}
+        </h1>
+        <p className="flex max-w-full items-center gap-[10px] font-mono text-[10px] leading-none font-semibold tracking-[.12em] text-label">
+          {note ?? (
+            <>
+              <span className="min-w-0 truncate">{topic.toUpperCase()}</span>
+              <span className="size-[3px] flex-none rounded-full bg-[#b4b4ac]" />
+              <span className="flex-none">{t('result.minutes', { time })}</span>
+            </>
+          )}
+        </p>
       </div>
+
+      <div className="mb-3.5 flex w-full flex-col gap-2">
+        <div className="animate-fade-up overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_8px_20px_rgb(27_27_32/.08)] [animation-duration:.6s] [animation-timing-function:var(--ease-out-soft)]">
+          <div className="flex items-center gap-3.5 p-3">
+            <HeroBust
+              hero={winner.hero}
+              radius={14}
+              selected
+              flip={HEROES[winner.hero].art?.flip ?? false}
+              scale={84 / 132}
+              glow={5}
+              surface="#fff"
+              className="m-1 size-[84px] flex-none"
+            />
+            <div className="min-w-0 flex-1">
+              <p className="font-mono text-[9px] leading-none font-semibold tracking-[.16em] text-label">
+                {role}
+              </p>
+              <p className="mt-1.5 truncate text-[26px] leading-[1.05] font-extrabold tracking-[-.02em]">
+                {winner.name}
+              </p>
+            </div>
+            {result === 'win' && (
+              <button
+                type="button"
+                onClick={share}
+                className="flex min-h-11 flex-none items-center gap-[7px] self-start rounded-[10px] border border-line-2 bg-[#faf9f6] px-3 font-mono text-[9px] leading-none font-semibold tracking-[.12em] text-ink hover:bg-[#f0eee9]"
+              >
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden
+                >
+                  <path d="M12 3v12" />
+                  <path d="M7 8l5-5 5 5" />
+                  <path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" />
+                </svg>
+                {copied ? t('result.copied') : t('result.share')}
+              </button>
+            )}
+          </div>
+          <div className="flex gap-2 border-t border-[rgb(27_27_32/.08)] px-3.5 py-3">
+            <Stat value={winner.correct} label={t('result.correct')} />
+            <Stat value={winner.hp} label={t('result.hpLeft')} />
+            <Stat value={winner.dealt} label={t('result.dealt')} />
+          </div>
+        </div>
+
+        <div className="flex animate-fade-up items-center gap-[10px] rounded-xl border border-[rgb(27_27_32/.1)] py-2 pr-3 pl-2 [animation-delay:.3s] [animation-duration:.6s] [animation-timing-function:var(--ease-out-soft)]">
+          <FaceCrop hero={loser.hero} size={40} />
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm leading-none font-semibold text-ink-2">{loser.name}</p>
+            <p className="mt-[5px] font-mono text-[8px] leading-none font-semibold tracking-[.12em] text-faint">
+              {result === 'draw' ? t('result.draw') : t('result.defeated')}
+            </p>
+          </div>
+          <p className="flex-none font-mono text-[10px] leading-none font-semibold tracking-[.06em] text-label">
+            {t('result.loserLine', { correct: loser.correct, hp: loser.hp, dealt: loser.dealt })}
+          </p>
+        </div>
+      </div>
+
       <div className="flex w-full flex-col gap-[9px]">
         {onRematch && (
-          <Button size="lg" disabled={rematchDisabled} onClick={onRematch}>
-            {rematchLabel ?? t('result.rematch')}
+          <Button size="lg" disabled={rematchDisabled} onClick={onRematch} className="text-[17px]">
+            {rematchLabel ?? t('result.playAgain')}
           </Button>
         )}
-        <Button variant="outline" size="md" onClick={onNewQuiz}>
+        <Button variant="outline" size="md" onClick={onNewQuiz} className="text-[17px]">
           {t('result.newQuiz')}
         </Button>
       </div>

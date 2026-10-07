@@ -82,6 +82,11 @@ export function GeneratingPage() {
   return (
     <Screen className="justify-center gap-[26px] px-[30px]">
       <div className="flex flex-col items-center gap-3.5">
+        <img
+          src="/mascot/dragon.webp"
+          alt=""
+          className="h-[141px] w-[150px] animate-fade-up object-contain [animation-duration:.6s] [animation-timing-function:var(--ease-out-soft)]"
+        />
         <p className="font-mono text-[9px] leading-none font-semibold tracking-[.2em] text-label">
           {t('generating.building')}
         </p>
