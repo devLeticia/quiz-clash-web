@@ -25,9 +25,20 @@ export function fireVolley(
   shots: number,
 ) {
   if (!layer.animate) return
-  const l = layer.getBoundingClientRect()
-  const a = source.getBoundingClientRect()
-  const b = target.getBoundingClientRect()
+  const zoom =
+    parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--qc-zoom')) || 1
+  const rect = (el: Element) => {
+    const r = el.getBoundingClientRect()
+    return {
+      left: r.left / zoom,
+      top: r.top / zoom,
+      width: r.width / zoom,
+      height: r.height / zoom,
+    }
+  }
+  const l = rect(layer)
+  const a = rect(source)
+  const b = rect(target)
   const fromTop = a.top > b.top
   const sx = a.left - l.left + a.width * 0.5
   const sy = a.top - l.top + (fromTop ? 4 : a.height * 0.6)

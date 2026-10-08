@@ -73,7 +73,6 @@ export const es: typeof en = {
     unavailable: 'Esta sala está llena o la partida ya empezó.',
   },
   versus: {
-    title: 'Prepárate para el duelo',
     duel: '1V1 · SALA {{code}}',
     solo: 'SOLO · CONTRA LA MÁQUINA',
     matchFound: 'PARTIDA ENCONTRADA',

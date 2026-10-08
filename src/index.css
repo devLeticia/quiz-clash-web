@@ -116,6 +116,8 @@
 }
 
 :root {
+  --qc-zoom: 1;
+  --qc-h: max(720px, min(820px, 100dvh));
   --background: #f6f5f2;
   --foreground: #1b1b20;
   --card: #ffffff;
@@ -135,9 +137,18 @@
   * {
     @apply border-border outline-ring/50;
   }
+  html {
+    scrollbar-width: none;
+    overflow-x: clip;
+  }
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    display: none;
+  }
   body {
-    @apply m-0 flex min-h-screen items-start justify-center overflow-x-hidden bg-background font-sans text-foreground antialiased;
+    @apply m-0 flex min-h-screen items-start justify-center overflow-x-clip bg-background font-sans text-foreground antialiased;
     align-items: safe center;
+    scrollbar-width: none;
   }
   input {
     @apply font-sans;

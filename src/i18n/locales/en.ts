@@ -71,7 +71,6 @@ export const en = {
     unavailable: 'This room is full or the match already started.',
   },
   versus: {
-    title: 'Get ready to clash',
     duel: '1V1 · ROOM {{code}}',
     solo: 'SOLO · VS MACHINE',
     matchFound: 'MATCH FOUND',
