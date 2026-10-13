@@ -1,8 +1,16 @@
+import { cn } from 'cn'
 import { HEROES } from '@/features/heroes'
 
 const ZOOM = 3.4
 
-export function FaceCrop({ hero, size }: { hero: number; size: number }) {
+type FaceCropProps = {
+  hero: number
+  size: number
+  mood?: 'cry' | 'cheer'
+  className?: string
+}
+
+export function FaceCrop({ hero, size, mood = 'cry', className }: FaceCropProps) {
   const art = HEROES[hero].art
   if (!art) return null
 
@@ -10,7 +18,7 @@ export function FaceCrop({ hero, size }: { hero: number; size: number }) {
     src,
     face: [fx, fy],
     aspect,
-  } = art.cry
+  } = art[mood]
   const height = ZOOM * aspect
   const x = ((fx * ZOOM - 0.5) / (ZOOM - 1)) * 100
   const y = ((fy * height - 0.5) / (height - 1)) * 100
@@ -19,7 +27,7 @@ export function FaceCrop({ hero, size }: { hero: number; size: number }) {
     <div
       role="img"
       aria-label={HEROES[hero].name}
-      className="flex-none saturate-[.85]"
+      className={cn('flex-none saturate-[.85]', className)}
       style={{
         width: size,
         height: size,

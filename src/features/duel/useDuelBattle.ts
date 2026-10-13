@@ -8,7 +8,7 @@ import { type RoundEnd, sendAnswer, serverNow, useRoom } from './room'
 
 const { roundSeconds, revealStagger, strikeGap } = BATTLE_CONFIG
 
-export function useDuelBattle(myName: string, rivalName: string) {
+export function useDuelBattle() {
   const { myId, round, answerResult, answered, roundEnd, matchEnd, closed } = useRoom()
   const [state, setState] = useState(initialState)
   const [question, setQuestion] = useState<Question | null>(null)
@@ -59,7 +59,8 @@ export function useDuelBattle(myName: string, rivalName: string) {
     }, exitDelay)
 
     const showIn = Math.max(exitDelay + 100, round.shows_at - serverNow())
-    later(() => update({ interstitial: false, locked: false }), showIn)
+    later(() => update({ interstitial: false }), showIn)
+    later(() => update({ locked: false }), Math.max(showIn, round.opens_at - serverNow()))
     later(() => update({ questionVisible: true }), showIn + 420)
     const stagger = Math.max(600, revealStagger)
     for (let i = 0; i < 4; i++) {
@@ -92,10 +93,6 @@ export function useDuelBattle(myName: string, rivalName: string) {
     update({
       correctIndex: answerResult,
       correctCount: s.correctCount + (correct ? 1 : 0),
-      toast: {
-        main: correct ? i18n.t('battle.rightAnswer') : i18n.t('battle.wrongAnswer'),
-        sub: s.awaitingRival ? i18n.t('battle.waitingRival') : i18n.t('battle.roundOver'),
-      },
     })
   }, [answerResult])
 
@@ -110,11 +107,6 @@ export function useDuelBattle(myName: string, rivalName: string) {
       later(() => {
         const s = stateRef.current
         const mine = strike.attacker_id === myId
-        const name = mine ? myName : rivalName
-        const toast = {
-          main: i18n.t('battle.strikes', { name, damage: strike.damage }),
-          sub: i18n.t('battle.roundOver'),
-        }
         const shots = VOLLEY_SHOTS.duel
         const key = mine ? 'rivalHp' : 'myHp'
         update({
@@ -123,7 +115,6 @@ export function useDuelBattle(myName: string, rivalName: string) {
           dealt: mine ? s.dealt + strike.damage : s.dealt,
           rivalHits: mine ? s.rivalHits : s.rivalHits + 1,
           rivalDealt: mine ? s.rivalDealt : s.rivalDealt + strike.damage,
-          toast,
         })
         later(
           () =>

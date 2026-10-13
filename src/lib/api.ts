@@ -115,6 +115,10 @@ export async function createParticipant(quizId: string) {
   return access_token
 }
 
+export function createNextQuiz(quizId: string, token: string) {
+  return postJson(`/quiz/${quizId}/next`, {}, createdQuizSchema, token)
+}
+
 export function submitAnswer(
   quizId: string,
   token: string,

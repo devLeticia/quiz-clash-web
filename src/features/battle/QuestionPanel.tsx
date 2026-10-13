@@ -30,9 +30,10 @@ function flip(shown: boolean, exiting: boolean, enterDuration: number, enterFade
 }
 
 function optionClass(index: number, state: BattleState) {
-  const { locked, picked, correctIndex } = state
-  if (!locked) return 'border-line-2 bg-surface text-ink'
+  const { locked, picked, correctIndex, timeLeft } = state
+  if (!locked || (picked === null && timeLeft > 0)) return 'border-line-2 bg-surface text-ink'
   if (picked === index) {
+    if (correctIndex === null) return 'border-ink bg-ink font-semibold text-white'
     return index === correctIndex
       ? 'border-success bg-success font-semibold text-white'
       : 'border-danger bg-danger font-semibold text-white'

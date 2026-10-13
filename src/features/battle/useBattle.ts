@@ -3,7 +3,7 @@ import i18n from '@/i18n'
 import { type AnswerResult, submitAnswer } from '@/lib/api'
 import { randomBetween } from '@/lib/random'
 import type { Quiz } from '@/stores/game'
-import { BATTLE_CONFIG, BOT_STRIKE_RANGE } from './config'
+import { BATTLE_CONFIG, BOT_ANSWER_RANGE } from './config'
 import { drainSteps, VOLLEY_SHOTS, volleyEnd, volleyHit } from './volley'
 
 export type Toast = { main: string; sub: string }
@@ -37,7 +37,8 @@ export type BattleState = {
   volley: Volley | null
 }
 
-const { baseDamage, roundSeconds, botDifficulty, revealStagger } = BATTLE_CONFIG
+const { baseDamage, speedBonus, roundSeconds, botDifficulty, botAccuracy, revealStagger } =
+  BATTLE_CONFIG
 
 export const initialState: BattleState = {
   questionIndex: 0,
@@ -66,13 +67,14 @@ export const initialState: BattleState = {
   volley: null,
 }
 
-export function useBattle(quiz: Quiz, myName: string, rivalName: string) {
+export function useBattle(quiz: Quiz) {
   const { questions } = quiz
   const [state, setState] = useState(initialState)
   const stateRef = useRef(initialState)
   const timers = useRef<number[]>([])
   const clock = useRef<number | undefined>(undefined)
-  const rivalTimer = useRef<number | undefined>(undefined)
+  const round = useRef({ mine: false, rival: false, ended: false })
+  const busyUntil = useRef(0)
 
   function update(patch: Partial<BattleState>) {
     stateRef.current = { ...stateRef.current, ...patch }
@@ -99,6 +101,7 @@ export function useBattle(quiz: Quiz, myName: string, rivalName: string) {
 
   function startRound() {
     clearInterval(clock.current)
+    round.current = { mine: false, rival: false, ended: false }
     update({
       revealCount: 0,
       questionVisible: false,
@@ -112,6 +115,8 @@ export function useBattle(quiz: Quiz, myName: string, rivalName: string) {
       rivalDamage: null,
       shake: null,
       interstitial: true,
+      rivalAnswered: false,
+      awaitingRival: false,
     })
     later(() => {
       update({ interstitial: false })
@@ -120,27 +125,25 @@ export function useBattle(quiz: Quiz, myName: string, rivalName: string) {
   }
 
   function beginQuestion() {
-    update({ locked: false })
     later(() => update({ questionVisible: true }), 420)
     const stagger = Math.max(600, revealStagger)
     for (let i = 0; i < 4; i++) {
       later(() => update({ revealCount: i + 1 }), 1100 + i * stagger)
     }
     const allIn = 1100 + 3 * stagger + 550
-    later(startClock, allIn)
-    scheduleRivalStrike(allIn)
-  }
-
-  function scheduleRivalStrike(delay: number) {
-    const [min, max] = BOT_STRIKE_RANGE[botDifficulty]
-    rivalTimer.current = later(rivalStrike, delay + randomBetween(min, max))
+    later(() => {
+      update({ locked: false })
+      startClock()
+    }, allIn)
+    const [min, max] = BOT_ANSWER_RANGE[botDifficulty]
+    later(rivalAnswer, allIn + randomBetween(min, max))
   }
 
   function startClock() {
     clearInterval(clock.current)
     clock.current = window.setInterval(() => {
       const s = stateRef.current
-      if (s.locked || s.result) return
+      if (s.result || round.current.ended) return
       const timeLeft = Math.max(0, +(s.timeLeft - 0.1).toFixed(1))
       update({ timeLeft })
       if (timeLeft <= 0) timeUp()
@@ -148,19 +151,64 @@ export function useBattle(quiz: Quiz, myName: string, rivalName: string) {
   }
 
   function timeUp() {
-    if (stateRef.current.locked) return
     clearInterval(clock.current)
-    update({
-      locked: true,
-      toast: { main: i18n.t('battle.timeOut'), sub: i18n.t('battle.roundOver') },
-    })
-    later(next, 2000)
+    round.current.rival = true
+    if (stateRef.current.picked === null) {
+      round.current.mine = true
+      update({
+        locked: true,
+        awaitingRival: false,
+        toast: { main: i18n.t('battle.timeOut'), sub: i18n.t('battle.roundOver') },
+      })
+    }
+    settle()
+  }
+
+  function settle() {
+    const r = round.current
+    if (!r.mine || !r.rival || r.ended) return
+    r.ended = true
+    clearInterval(clock.current)
+    update({ locked: true, awaitingRival: false })
+    later(next, Math.max(0, busyUntil.current - Date.now()) + 1200)
+  }
+
+  function queueStrike(from: 'mine' | 'rival', damage: number) {
+    const now = Date.now()
+    const delay = Math.max(0, busyUntil.current - now)
+    const shots = VOLLEY_SHOTS[from]
+    const end = volleyEnd(shots)
+    busyUntil.current = now + delay + end + 300
+    later(() => {
+      const s = stateRef.current
+      if (s.result) return
+      const mine = from === 'mine'
+      const key = mine ? 'rivalHp' : 'myHp'
+      const hp = Math.max(0, s[key] - damage)
+      update({ volley: { from, shots, id: (s.volley?.id ?? 0) + 1 } })
+      later(
+        () =>
+          update(
+            mine ? { rivalDamage: damage, shake: 'rival' } : { myDamage: damage, shake: 'mine' },
+          ),
+        volleyHit,
+      )
+      drain(key, s[key], hp, end)
+      later(() => update({ myDamage: null, rivalDamage: null, shake: null }), end + 300)
+      if (hp <= 0) {
+        clearInterval(clock.current)
+        round.current.ended = true
+        update({ locked: true })
+        later(() => finish(mine ? 'win' : 'lose'), end + 700)
+      }
+    }, delay)
   }
 
   async function pick(optionIndex: number) {
     const before = stateRef.current
     if (before.locked || before.result) return
-    update({ locked: true, picked: optionIndex })
+    update({ locked: true, picked: optionIndex, awaitingRival: !round.current.rival })
+    const current = round.current
 
     let answer: AnswerResult
     try {
@@ -171,79 +219,51 @@ export function useBattle(quiz: Quiz, myName: string, rivalName: string) {
         optionIndex,
       )
     } catch {
-      if (stateRef.current.result) return
+      if (stateRef.current.result || current !== round.current) return
+      current.mine = true
       update({ toast: { main: i18n.t('battle.connectionError'), sub: i18n.t('battle.roundOver') } })
-      later(next, 2000)
+      settle()
       return
     }
 
     const s = stateRef.current
-    if (s.result) return
+    if (s.result || current !== round.current) return
     const correctOptionIndex = answer.correct_option_index
     const correct = optionIndex === correctOptionIndex
-
-    if (!correct) {
-      update({
-        pickedCorrect: false,
-        correctIndex: correctOptionIndex,
-        toast: { main: i18n.t('battle.wrongAnswer'), sub: i18n.t('battle.rivalMayStrike') },
-      })
-      later(next, 2000)
-      return
-    }
-
-    clearTimeout(rivalTimer.current)
-    clearInterval(clock.current)
-    const damage = baseDamage + Math.round((10 * Math.max(0, s.timeLeft)) / roundSeconds)
-    const rivalHp = Math.max(0, s.rivalHp - damage)
-    const end = volleyEnd(VOLLEY_SHOTS.mine)
+    current.mine = true
     update({
-      pickedCorrect: true,
+      pickedCorrect: correct,
       correctIndex: correctOptionIndex,
-      volley: { from: 'mine', shots: VOLLEY_SHOTS.mine, id: (s.volley?.id ?? 0) + 1 },
-      correctCount: s.correctCount + 1,
-      dealt: s.dealt + damage,
-      toast: {
-        main: i18n.t('battle.strikes', { name: myName, damage }),
-        sub: i18n.t('battle.rivalAnswering'),
-      },
+      correctCount: s.correctCount + (correct ? 1 : 0),
     })
-    later(() => update({ rivalDamage: damage, shake: 'rival' }), volleyHit)
-    drain('rivalHp', s.rivalHp, rivalHp, end)
-    later(() => update({ rivalDamage: null, shake: null }), end + 300)
-    later(() => (rivalHp <= 0 ? finish('win') : next()), end + 900)
+    if (correct && !current.ended) {
+      const damage =
+        baseDamage + Math.round((speedBonus * Math.max(0, before.timeLeft)) / roundSeconds)
+      update({ dealt: stateRef.current.dealt + damage })
+      queueStrike('mine', damage)
+    }
+    settle()
   }
 
-  function rivalStrike() {
+  function rivalAnswer() {
     const s = stateRef.current
-    if (s.locked || s.result) return
-    const damage = Math.floor(randomBetween(18, 26))
-    const myHp = Math.max(0, s.myHp - damage)
-    const end = volleyEnd(VOLLEY_SHOTS.rival)
-    update({
-      volley: { from: 'rival', shots: VOLLEY_SHOTS.rival, id: (s.volley?.id ?? 0) + 1 },
-      rivalHits: s.rivalHits + 1,
-      rivalDealt: s.rivalDealt + damage,
-      toast: {
-        main: i18n.t('battle.strikes', { name: rivalName, damage }),
-        sub: i18n.t('battle.youCanAnswer'),
-      },
-    })
-    later(() => update({ myDamage: damage, shake: 'mine' }), volleyHit)
-    drain('myHp', s.myHp, myHp, end)
-    later(() => update({ myDamage: null, shake: null }), end + 300)
-    if (myHp <= 0) {
-      clearInterval(clock.current)
-      update({ locked: true })
-      later(() => finish('lose'), end + 700)
+    if (s.result || round.current.rival || round.current.ended) return
+    round.current.rival = true
+    update({ rivalAnswered: true, awaitingRival: false })
+    if (Math.random() < botAccuracy) {
+      const damage = baseDamage + Math.round(randomBetween(0, speedBonus))
+      update({ rivalHits: s.rivalHits + 1, rivalDealt: s.rivalDealt + damage })
+      queueStrike('rival', damage)
     }
+    settle()
   }
 
   function next() {
     const s = stateRef.current
+    if (s.result) return
     const questionIndex = s.questionIndex + 1
     if (questionIndex >= questions.length) {
-      finish(s.myHp >= s.rivalHp ? 'win' : 'lose')
+      finish(s.myHp > s.rivalHp ? 'win' : s.myHp < s.rivalHp ? 'lose' : 'draw')
       return
     }
     clearInterval(clock.current)
@@ -254,7 +274,7 @@ export function useBattle(quiz: Quiz, myName: string, rivalName: string) {
     }, 800)
   }
 
-  function finish(result: 'win' | 'lose') {
+  function finish(result: 'win' | 'lose' | 'draw') {
     clearAll()
     update({ result, locked: true, toast: null })
   }

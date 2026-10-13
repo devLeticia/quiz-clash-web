@@ -4,6 +4,7 @@ import { create } from 'zustand'
 import { useMe } from '@/features/duel/room'
 import { HEROES, MACHINE_HERO, rivalHeroIndex } from '@/features/heroes'
 import {
+  createNextQuiz,
   createParticipant,
   createQuizFromFile,
   createQuizFromText,
@@ -126,11 +127,26 @@ export function materialLabel(material: Material | null) {
   return material.type === 'file' ? material.file.name : material.text.trim()
 }
 
-export async function generateQuiz(material: Material): Promise<Quiz> {
-  const created =
-    material.type === 'file'
-      ? await createQuizFromFile(material.file)
-      : await createQuizFromText(material.text)
+async function withParticipant(created: Awaited<ReturnType<typeof createNextQuiz>>) {
   const token = await createParticipant(created.quiz_id)
   return { id: created.quiz_id, token, warning: created.warning, questions: created.questions }
+}
+
+export async function generateQuiz(material: Material): Promise<Quiz> {
+  return withParticipant(
+    material.type === 'file'
+      ? await createQuizFromFile(material.file)
+      : await createQuizFromText(material.text),
+  )
+}
+
+export async function rematchQuiz(quiz: Quiz | null, material: Material): Promise<Quiz> {
+  if (quiz) {
+    try {
+      return await withParticipant(await createNextQuiz(quiz.id, quiz.token))
+    } catch {
+      return generateQuiz(material)
+    }
+  }
+  return generateQuiz(material)
 }

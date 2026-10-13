@@ -14,6 +14,12 @@ function fileType(file: File) {
   return extension && extension !== file.name ? extension.toUpperCase() : null
 }
 
+function shortName(name: string, max = 26) {
+  if (name.length <= max) return name
+  const head = Math.ceil((max - 1) * 0.6)
+  return `${name.slice(0, head)}…${name.slice(head + 1 - max)}`
+}
+
 const DOCS = [
   { label: 'DOC', align: 'self-start', transform: 'translate(-13px,0) rotate(-16deg)' },
   { label: 'MP3', align: 'self-end', transform: 'translate(13px,0) rotate(16deg)' },
@@ -52,13 +58,14 @@ export function MaterialPicker() {
   const topic = material?.type === 'topic' ? material.text : ''
   const hasTopic = !!topic.trim()
   const error = materialError(material)
+  const invalid = !!file && !!error
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     accept: ACCEPTED_FILES,
     maxSize: MAX_FILE_SIZE,
     multiple: false,
     disabled: hasTopic,
-    noClick: !!file,
+    noClick: !!file && !invalid,
     onDrop: (accepted, rejected) => {
       const dropped = accepted[0] ?? rejected[0]?.file
       if (dropped) setMaterial({ type: 'file', file: dropped })
@@ -66,39 +73,88 @@ export function MaterialPicker() {
   })
 
   return (
-    <>
-      <div className="relative flex flex-col overflow-hidden rounded-[14px] border border-line-2 bg-surface">
+    <div className="relative">
+      <div
+        className={cn(
+          'relative flex flex-col overflow-hidden rounded-[14px] border bg-surface transition-colors duration-250',
+          invalid ? 'border-danger' : 'border-line-2',
+        )}
+      >
         <div
           {...getRootProps({
             onClick: () => {
-              if (file) setMaterial(null)
+              if (file && !invalid) setMaterial(null)
             },
           })}
           className={cn(
             'relative flex h-[72px] cursor-pointer items-center justify-center overflow-hidden px-4 transition-[background-color,color,opacity] duration-250',
-            file ? 'bg-ink text-white' : 'bg-surface text-ink',
+            invalid
+              ? 'bg-danger/8 text-danger'
+              : file
+                ? 'bg-ink text-white'
+                : 'bg-surface text-ink',
             isDragActive && 'bg-slot',
             hasTopic && 'cursor-not-allowed opacity-40',
           )}
         >
           <input {...getInputProps()} />
+          {file && (
+            <button
+              type="button"
+              aria-label={t('material.removeFile')}
+              onClick={(event) => {
+                event.stopPropagation()
+                setMaterial(null)
+              }}
+              className={cn(
+                'absolute top-1/2 right-2.5 z-2 flex size-10 -translate-y-1/2 items-center justify-center rounded-full transition-colors duration-200',
+                invalid ? 'text-danger hover:bg-danger/10' : 'text-white/80 hover:bg-white/10',
+              )}
+            >
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden
+              >
+                <path d="M3 6h18" />
+                <path d="M8 6V4h8v2" />
+                <path d="M19 6l-1 14H6L5 6" />
+                <path d="M10 11v6" />
+                <path d="M14 11v6" />
+              </svg>
+            </button>
+          )}
           <DocFan />
-          <div className="relative z-1 min-w-0 text-center">
-            <div className="truncate text-[15px] leading-[1.2] font-semibold">
-              {file ? file.name : t('material.upload')}
+          <div className={cn('relative z-1 min-w-0 text-center', file && 'max-w-[240px]')}>
+            <div
+              className={cn(
+                'truncate leading-[1.2] font-semibold',
+                file ? 'text-[14px]' : 'text-[15px]',
+              )}
+              title={file?.name}
+            >
+              {file ? shortName(file.name) : t('material.upload')}
             </div>
             <div
               className={cn(
                 'mt-[7px] font-mono text-[9px] leading-none font-semibold tracking-[.12em]',
-                file ? 'text-white/60' : 'text-label',
+                invalid ? 'text-danger/70' : file ? 'text-white/60' : 'text-label',
               )}
             >
-              {file
-                ? t('material.remove', {
-                    type: fileType(file) ?? t('material.file'),
-                    size: formatSize(file.size),
-                  })
-                : t('material.uploadHint')}
+              {invalid
+                ? t('material.chooseAnother')
+                : file
+                  ? t('material.remove', {
+                      type: fileType(file) ?? t('material.file'),
+                      size: formatSize(file.size),
+                    })
+                  : t('material.uploadHint')}
             </div>
           </div>
         </div>
@@ -112,7 +168,7 @@ export function MaterialPicker() {
         <label
           className={cn(
             'flex h-[72px] cursor-text flex-col items-center justify-center gap-[5px] px-3.5 transition-opacity duration-250',
-            file && 'cursor-not-allowed opacity-40',
+            file && !invalid && 'cursor-not-allowed opacity-40',
           )}
         >
           <span className="text-[15px] leading-[1.2] font-semibold">{t('material.topic')}</span>
@@ -120,14 +176,23 @@ export function MaterialPicker() {
             value={topic}
             onChange={(e) => setMaterial({ type: 'topic', text: e.target.value })}
             maxLength={200}
-            disabled={!!file}
+            disabled={!!file && !invalid}
             placeholder={t('material.topicPlaceholder')}
             className="h-auto rounded-none border-0 bg-transparent p-0 text-center text-sm leading-[1.2] text-ink placeholder:text-faint focus-visible:ring-0 md:text-sm"
           />
         </label>
       </div>
 
-      {error && <p className="text-center text-[13px] leading-[1.35] text-label-2">{t(error)}</p>}
-    </>
+      {error && (
+        <p
+          className={cn(
+            'absolute inset-x-0 top-full mt-1.5 text-center text-[13px] leading-[1.35]',
+            file ? 'font-semibold text-danger' : 'text-label-2',
+          )}
+        >
+          {t(error)}
+        </p>
+      )}
+    </div>
   )
 }

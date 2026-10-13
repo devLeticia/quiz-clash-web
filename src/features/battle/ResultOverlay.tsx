@@ -48,7 +48,7 @@ export function ResultOverlay({
   onNewQuiz,
 }: ResultOverlayProps) {
   const { t } = useTranslation()
-  const { duel, myHero, rivalHero, myName, rivalName } = usePlayers()
+  const { myHero, rivalHero, myName, rivalName } = usePlayers()
   const [duration] = useState(() => Date.now() - startedAt)
   const [copied, setCopied] = useState(false)
   const { result } = state
@@ -69,17 +69,11 @@ export function ResultOverlay({
     hp: state.rivalHp,
     dealt: state.rivalDealt,
   }
-  const winner = won ? mine : theirs
-  const loser = won ? theirs : mine
   const time = formatTime(duration)
 
-  const role = won
-    ? forfeit
-      ? t('result.byForfeit')
-      : t('versus.you')
-    : duel
-      ? t('versus.rival')
-      : t('versus.machine')
+  const role = won && forfeit ? t('result.byForfeit') : t('versus.you')
+  const rivalLabel =
+    result === 'draw' ? t('result.draw') : won ? t('result.defeated') : t('battle.victor')
 
   useEffect(() => {
     if (!copied) return
@@ -126,22 +120,26 @@ export function ResultOverlay({
       <div className="mb-3.5 flex w-full flex-col gap-2">
         <div className="animate-fade-up overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_8px_20px_rgb(27_27_32/.08)] [animation-duration:.6s] [animation-timing-function:var(--ease-out-soft)]">
           <div className="flex items-center gap-3.5 p-3">
-            <HeroBust
-              hero={winner.hero}
-              radius={14}
-              selected
-              flip={HEROES[winner.hero].art?.flip ?? false}
-              scale={84 / 132}
-              glow={5}
-              surface="#fff"
-              className="m-1 size-[84px] flex-none"
-            />
+            {won ? (
+              <HeroBust
+                hero={mine.hero}
+                radius={14}
+                selected
+                flip={HEROES[mine.hero].art?.flip ?? false}
+                scale={84 / 132}
+                glow={5}
+                surface="#fff"
+                className="m-1 size-[84px] flex-none"
+              />
+            ) : (
+              <FaceCrop hero={mine.hero} size={84} className="m-1" />
+            )}
             <div className="min-w-0 flex-1">
               <p className="font-mono text-[9px] leading-none font-semibold tracking-[.16em] text-label">
                 {role}
               </p>
               <p className="mt-1.5 truncate text-[26px] leading-[1.05] font-extrabold tracking-[-.02em]">
-                {winner.name}
+                {mine.name}
               </p>
             </div>
             {result === 'win' && (
@@ -170,22 +168,22 @@ export function ResultOverlay({
             )}
           </div>
           <div className="flex gap-2 border-t border-[rgb(27_27_32/.08)] px-3.5 py-3">
-            <Stat value={winner.correct} label={t('result.correct')} />
-            <Stat value={winner.hp} label={t('result.hpLeft')} />
-            <Stat value={winner.dealt} label={t('result.dealt')} />
+            <Stat value={mine.correct} label={t('result.correct')} />
+            <Stat value={mine.hp} label={t('result.hpLeft')} />
+            <Stat value={mine.dealt} label={t('result.dealt')} />
           </div>
         </div>
 
         <div className="flex animate-fade-up items-center gap-[10px] rounded-xl border border-[rgb(27_27_32/.1)] py-2 pr-3 pl-2 [animation-delay:.3s] [animation-duration:.6s] [animation-timing-function:var(--ease-out-soft)]">
-          <FaceCrop hero={loser.hero} size={40} />
+          <FaceCrop hero={theirs.hero} size={40} mood={won ? 'cry' : 'cheer'} />
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm leading-none font-semibold text-ink-2">{loser.name}</p>
+            <p className="truncate text-sm leading-none font-semibold text-ink-2">{theirs.name}</p>
             <p className="mt-[5px] font-mono text-[8px] leading-none font-semibold tracking-[.12em] text-faint">
-              {result === 'draw' ? t('result.draw') : t('result.defeated')}
+              {rivalLabel}
             </p>
           </div>
           <p className="flex-none font-mono text-[10px] leading-none font-semibold tracking-[.06em] text-label">
-            {t('result.loserLine', { correct: loser.correct, hp: loser.hp, dealt: loser.dealt })}
+            {t('result.loserLine', { correct: theirs.correct, hp: theirs.hp, dealt: theirs.dealt })}
           </p>
         </div>
       </div>

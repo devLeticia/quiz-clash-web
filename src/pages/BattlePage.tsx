@@ -22,7 +22,7 @@ import {
 import { useDuelBattle } from '@/features/duel/useDuelBattle'
 import { HEROES, heroShot } from '@/features/heroes'
 import type { Question } from '@/lib/api'
-import { generateQuiz, materialLabel, useGame, usePlayers } from '@/stores/game'
+import { materialLabel, rematchQuiz, useGame, usePlayers } from '@/stores/game'
 
 type BattleViewProps = {
   state: BattleState
@@ -108,10 +108,21 @@ export function BattleView({
 function SoloBattle() {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const { quiz, material, reset } = useGame()
-  const { myName, rivalName } = usePlayers()
-  const { state, question, total, pick } = useBattle(quiz!, myName, rivalName)
+  const { quiz, material, reset, setQuiz } = useGame()
+  const { state, question, total, pick } = useBattle(quiz!)
   const [startedAt] = useState(() => Date.now())
+  const [rematching, setRematching] = useState(false)
+
+  function rematch() {
+    setRematching(true)
+    rematchQuiz(quiz, material!).then(
+      (next) => {
+        setQuiz(next)
+        navigate('/versus')
+      },
+      () => navigate('/generating'),
+    )
+  }
 
   function newQuiz() {
     reset()
@@ -130,7 +141,9 @@ function SoloBattle() {
           state={state}
           topic={materialLabel(material)}
           startedAt={startedAt}
-          onRematch={() => navigate('/generating')}
+          rematchLabel={rematching ? t('result.generating') : undefined}
+          rematchDisabled={rematching}
+          onRematch={rematch}
           onNewQuiz={newQuiz}
         />
       }
@@ -141,11 +154,11 @@ function SoloBattle() {
 function DuelBattle() {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const { material, reset, setQuiz } = useGame()
+  const { quiz, material, reset, setQuiz } = useGame()
   const { code, title, total, startsAt, rematch, rematchBy, opponentLeft, myId } = useRoom()
   const { me } = useMe()
-  const { myName, rivalName } = usePlayers()
-  const { state, question, pick, reason } = useDuelBattle(myName, rivalName)
+  const { rivalName } = usePlayers()
+  const { state, question, pick, reason } = useDuelBattle()
   const [startedAt] = useState(() => Date.now())
   const [claimed, setClaimed] = useState(false)
   const matchStartsAt = useRef(startsAt)
@@ -159,7 +172,7 @@ function DuelBattle() {
   useEffect(() => {
     if (rematch !== 'generating' || !host || !material || generating.current) return
     generating.current = true
-    generateQuiz(material).then(
+    rematchQuiz(quiz, material).then(
       (quiz) => {
         setQuiz(quiz)
         sendRematchQuiz(quiz.id, quiz.token)
@@ -169,7 +182,7 @@ function DuelBattle() {
         failRematch()
       },
     )
-  }, [rematch, host, material, setQuiz])
+  }, [rematch, host, quiz, material, setQuiz])
 
   function newQuiz() {
     leaveRoom()

@@ -17,6 +17,7 @@ function fitToScreen() {
 
 export function AppShell() {
   const [intro, setIntro] = useState(true)
+  const [introGone, setIntroGone] = useState(false)
   const finishIntro = useCallback(() => setIntro(false), [])
 
   useEffect(() => {
@@ -27,8 +28,10 @@ export function AppShell() {
 
   return (
     <div className="relative flex h-(--qc-h) w-[min(390px,100vw)] flex-none [zoom:var(--qc-zoom)] flex-col bg-bg text-ink">
-      <Outlet />
-      <AnimatePresence>{intro && <Intro onDone={finishIntro} />}</AnimatePresence>
+      <Outlet context={{ intro: !introGone }} />
+      <AnimatePresence onExitComplete={() => setIntroGone(true)}>
+        {intro && <Intro onDone={finishIntro} />}
+      </AnimatePresence>
     </div>
   )
 }

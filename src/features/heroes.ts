@@ -22,6 +22,7 @@ export type Artwork = {
   me: Pose
   rival: Pose
   cry: Mood
+  cheer: Mood
   neon: [string, string, string]
   shot: string
   soft: string
@@ -69,6 +70,7 @@ export const HEROES: Hero[] = [
         mirror: true,
       },
       cry: { src: '/heroes/ada-cry.webp', face: [0.52, 0.31], aspect: 1.5 },
+      cheer: { src: '/heroes/ada-battle.webp', face: [0.66, 0.19], aspect: 519 / 464 },
       neon: ['#39ff88', '#00d47e', '#b6ff3b'],
       shot: '#00d47e',
       soft: '#dcefe2',
@@ -101,6 +103,7 @@ export const HEROES: Hero[] = [
         mirror: true,
       },
       cry: { src: '/heroes/kai-cry.webp', face: [0.6, 0.3], aspect: 1.5 },
+      cheer: { src: '/heroes/kai-battle.webp', face: [0.6, 0.3], aspect: 1 },
       neon: ['#2ee6ff', '#3a7bff', '#8a5cff'],
       shot: '#1fa8ff',
       soft: '#dde8f8',
@@ -119,6 +122,7 @@ export const HEROES: Hero[] = [
       me: { ...druidPose, mirror: false },
       rival: { ...druidPose, mirror: true },
       cry: { src: '/heroes/druid-cry.webp', face: [0.52, 0.3], aspect: 1250 / 1280 },
+      cheer: { src: '/heroes/druid-battle.webp', face: [0.54, 0.34], aspect: 1.5 },
       neon: ['#e94cff', '#a63cff', '#ff4fc8'],
       shot: '#d63cff',
       soft: '#efe2f6',
