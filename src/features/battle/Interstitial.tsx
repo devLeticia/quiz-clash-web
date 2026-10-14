@@ -1,5 +1,32 @@
 import { AnimatePresence, motion } from 'motion/react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+
+function Counter() {
+  const [count, setCount] = useState(3)
+
+  useEffect(() => {
+    const timer = setInterval(() => setCount((c) => Math.max(1, c - 1)), 600)
+    return () => clearInterval(timer)
+  }, [])
+
+  return (
+    <div className="relative size-16">
+      <AnimatePresence>
+        <motion.span
+          key={count}
+          initial={{ opacity: 0, scale: 1.8, rotate: -25 }}
+          animate={{ opacity: 1, scale: 1, rotate: 0 }}
+          exit={{ opacity: 0, scale: 0.6, rotate: 15 }}
+          transition={{ duration: 0.3, ease: [0.2, 0.85, 0.2, 1] }}
+          className="absolute inset-0 flex items-center justify-center text-[56px] leading-none font-extrabold tabular-nums"
+        >
+          {count}
+        </motion.span>
+      </AnimatePresence>
+    </div>
+  )
+}
 
 type InterstitialProps = {
   visible: boolean
@@ -41,9 +68,7 @@ export function Interstitial({ visible, round, total, myShort, rivalShort }: Int
           <p className="text-[30px] leading-[1.1] font-extrabold tracking-[-.02em]">
             {first ? t('battle.clashBegins') : t('battle.nextQuestion')}
           </p>
-          <p className="text-sm text-label-2">
-            {first ? t('battle.clashHint') : t('battle.nextHint')}
-          </p>
+          {first ? <p className="text-sm text-label-2">{t('battle.clashHint')}</p> : <Counter />}
         </motion.div>
       )}
     </AnimatePresence>

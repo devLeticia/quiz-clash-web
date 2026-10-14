@@ -6,6 +6,7 @@ import { Screen } from '@/components/Screen'
 import { Button } from '@/components/ui/button'
 import { connectRoom } from '@/features/duel/room'
 import { createRoom, errorKey, QUESTION_COUNT } from '@/lib/api'
+import { duckMusic } from '@/lib/music'
 import {
   generateQuiz,
   type Material,
@@ -34,6 +35,11 @@ export function GeneratingPage() {
   const [quiz, setReadyQuiz] = useState<Quiz | null>(null)
   const [error, setError] = useState<ReturnType<typeof errorKey> | null>(null)
   const [step, setStep] = useState(0)
+
+  useEffect(() => {
+    duckMusic(true)
+    return () => duckMusic(false)
+  }, [])
 
   useEffect(() => {
     request.current ??= prepareBattle(material!, mode)

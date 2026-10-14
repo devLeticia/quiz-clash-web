@@ -10,6 +10,7 @@ import { TopBar } from '@/components/TopBar'
 import { Button } from '@/components/ui/button'
 import { BATTLE_CONFIG } from '@/features/battle/config'
 import { serverNow, useRoom } from '@/features/duel/room'
+import { play } from '@/lib/sfx'
 import { materialLabel, useGame, usePlayers } from '@/stores/game'
 
 function Fighter({
@@ -42,7 +43,7 @@ function Fighter({
           {name}
         </p>
         <div className="mt-[10px]">
-          <HpBar hp={100} fillClassName="bg-ink" />
+          <HpBar hp={100} hero={hero} offset={mirrored} />
         </div>
         <p className="mt-1.5 font-mono text-[10px] leading-none font-semibold tracking-[.1em] text-data">
           HP 100 / 100
@@ -66,6 +67,10 @@ function Countdown({ startsAt }: { startsAt: number }) {
     return () => clearInterval(timer)
   }, [startsAt, navigate])
 
+  useEffect(() => {
+    if (seconds > 0 && seconds <= 3) play('tick')
+  }, [seconds])
+
   return <Button disabled>{t('versus.startsIn', { seconds: Math.max(0, seconds) })}</Button>
 }
 
@@ -75,6 +80,15 @@ export function VersusPage() {
   const { material, quiz } = useGame()
   const { code, title, total, startsAt } = useRoom()
   const { duel, myHero, rivalHero, myName, rivalName } = usePlayers()
+
+  useEffect(() => {
+    const timers = [
+      setTimeout(() => play('hero-enter-1'), 150),
+      setTimeout(() => play('hero-enter-2'), 550),
+      setTimeout(() => play('versus'), 1050),
+    ]
+    return () => timers.forEach(clearTimeout)
+  }, [])
 
   return (
     <Screen>
@@ -117,7 +131,7 @@ export function VersusPage() {
         {quiz?.warning && (
           <p className="text-center text-[13px] leading-[1.35] text-label-2">{quiz.warning}</p>
         )}
-        <div className="flex animate-fade-up items-start gap-3 rounded-2xl border border-line bg-surface px-3.5 py-3 [animation-delay:1.6s]">
+        <div className="flex animate-fade-up items-start gap-3 rounded-2xl border border-line bg-white px-3.5 py-3 [animation-delay:1.6s]">
           <svg
             width="18"
             height="18"

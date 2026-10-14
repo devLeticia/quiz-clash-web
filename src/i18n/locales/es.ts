@@ -107,7 +107,6 @@ export const es: typeof en = {
     clashBegins: 'Que empiece el duelo',
     clashHint: 'la respuesta correcta más rápida ataca',
     nextQuestion: 'Siguiente pregunta',
-    nextHint: 'prepárate',
     timeOut: 'Se acabó el tiempo. Sin daño',
     connectionError: 'Error de conexión. Sin daño',
     waitingRival: 'ESPERANDO AL RIVAL',

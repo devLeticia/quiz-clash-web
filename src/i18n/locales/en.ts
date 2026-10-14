@@ -105,7 +105,6 @@ export const en = {
     clashBegins: 'Clash begins',
     clashHint: 'fastest correct answer strikes',
     nextQuestion: 'Next question',
-    nextHint: 'get ready',
     timeOut: 'Time out. No damage',
     connectionError: 'Connection error. No damage',
     waitingRival: 'WAITING FOR RIVAL',

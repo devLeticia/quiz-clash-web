@@ -2,6 +2,7 @@ import { cn } from 'cn'
 import { motion } from 'motion/react'
 import { useTranslation } from 'react-i18next'
 import type { Question } from '@/lib/api'
+import { play } from '@/lib/sfx'
 import { BATTLE_CONFIG } from './config'
 import type { BattleState } from './useBattle'
 
@@ -83,34 +84,36 @@ export function QuestionPanel({ state, question, onPick }: QuestionPanelProps) {
       <div className="flex flex-col gap-[9px]">
         {question.options.map((text, index) => {
           const showCorrect = answered && index === correctIndex && picked !== index
+          const flash = answered && picked === index && index === correctIndex
           return (
             <motion.button
               key={`${question.id}-${index}`}
               type="button"
               data-option={index}
               disabled={locked}
-              onClick={() => onPick(index)}
+              onClick={() => {
+                play('select')
+                onPick(index)
+              }}
               {...flip(revealCount > index, exiting, 0.55, 0.34)}
               className={cn(
                 'flex min-h-14 items-center gap-3 rounded-xl border px-3.5 py-2 text-left text-base transition-colors duration-250 select-none disabled:cursor-default',
                 optionClass(index, state),
+                flash && 'animate-option-flash',
+                showCorrect && 'animate-reveal-flash',
               )}
             >
               <span
                 className={cn(
                   'font-mono text-[10px] font-semibold',
-                  answered && picked === index
-                    ? 'text-white/80'
-                    : showCorrect
-                      ? 'text-success'
-                      : 'text-label-2',
+                  answered && picked === index ? 'opacity-80' : !showCorrect && 'text-label-2',
                 )}
               >
                 {'ABCD'[index]}
               </span>
               {text}
               {showCorrect && (
-                <span className="ml-auto font-mono text-[9px] font-semibold tracking-[.12em] text-success">
+                <span className="ml-auto font-mono text-[9px] font-semibold tracking-[.12em]">
                   {t('battle.correct')}
                 </span>
               )}

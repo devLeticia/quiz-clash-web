@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import i18n from '@/i18n'
 import { BATTLE_CONFIG } from '@/features/battle/config'
-import { drainSteps, VOLLEY_SHOTS, volleyEnd, volleyHit } from '@/features/battle/volley'
+import { drainSteps, volleyEnd, volleyHit } from '@/features/battle/volley'
 import { type BattleState, initialState } from '@/features/battle/useBattle'
 import type { Question } from '@/lib/api'
 import { type RoundEnd, sendAnswer, serverNow, useRoom } from './room'
@@ -107,10 +107,9 @@ export function useDuelBattle() {
       later(() => {
         const s = stateRef.current
         const mine = strike.attacker_id === myId
-        const shots = VOLLEY_SHOTS.duel
         const key = mine ? 'rivalHp' : 'myHp'
         update({
-          volley: { from: mine ? 'mine' : 'rival', shots, id: (s.volley?.id ?? 0) + 1 },
+          volley: { from: mine ? 'mine' : 'rival', id: (s.volley?.id ?? 0) + 1 },
           pickedCorrect: mine ? true : s.pickedCorrect,
           dealt: mine ? s.dealt + strike.damage : s.dealt,
           rivalHits: mine ? s.rivalHits : s.rivalHits + 1,
@@ -125,12 +124,9 @@ export function useDuelBattle() {
             ),
           volleyHit,
         )
-        drainSteps(
-          s[key],
-          Math.max(0, s[key] - strike.damage),
-          volleyHit,
-          volleyEnd(shots),
-        ).forEach(([hp, at]) => later(() => update({ [key]: hp }), at))
+        drainSteps(s[key], Math.max(0, s[key] - strike.damage), volleyHit, volleyEnd).forEach(
+          ([hp, at]) => later(() => update({ [key]: hp }), at),
+        )
         later(() => update({ rivalDamage: null, myDamage: null, shake: null }), strikeGap - 50)
       }, i * strikeGap)
     })

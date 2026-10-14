@@ -78,6 +78,7 @@ export function HomePage() {
         <div {...enter(5, 'mt-auto flex flex-col gap-[9px]')}>
           <Button
             disabled={!ready}
+            data-sfx="build"
             onClick={() => navigate('/generating')}
             className={cn('text-[17px]', ready && 'motion-safe:animate-pulse-cta')}
           >

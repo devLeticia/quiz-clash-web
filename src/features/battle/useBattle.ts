@@ -4,11 +4,11 @@ import { type AnswerResult, submitAnswer } from '@/lib/api'
 import { randomBetween } from '@/lib/random'
 import type { Quiz } from '@/stores/game'
 import { BATTLE_CONFIG, BOT_ANSWER_RANGE } from './config'
-import { drainSteps, VOLLEY_SHOTS, volleyEnd, volleyHit } from './volley'
+import { drainSteps, volleyEnd, volleyHit } from './volley'
 
 export type Toast = { main: string; sub: string }
 
-export type Volley = { from: 'mine' | 'rival'; shots: number; id: number }
+export type Volley = { from: 'mine' | 'rival'; id: number }
 
 export type BattleState = {
   questionIndex: number
@@ -118,10 +118,13 @@ export function useBattle(quiz: Quiz) {
       rivalAnswered: false,
       awaitingRival: false,
     })
-    later(() => {
-      update({ interstitial: false })
-      beginQuestion()
-    }, 2000)
+    later(
+      () => {
+        update({ interstitial: false })
+        beginQuestion()
+      },
+      stateRef.current.questionIndex ? 1800 : 2000,
+    )
   }
 
   function beginQuestion() {
@@ -176,16 +179,14 @@ export function useBattle(quiz: Quiz) {
   function queueStrike(from: 'mine' | 'rival', damage: number) {
     const now = Date.now()
     const delay = Math.max(0, busyUntil.current - now)
-    const shots = VOLLEY_SHOTS[from]
-    const end = volleyEnd(shots)
-    busyUntil.current = now + delay + end + 300
+    busyUntil.current = now + delay + volleyEnd + 300
     later(() => {
       const s = stateRef.current
       if (s.result) return
       const mine = from === 'mine'
       const key = mine ? 'rivalHp' : 'myHp'
       const hp = Math.max(0, s[key] - damage)
-      update({ volley: { from, shots, id: (s.volley?.id ?? 0) + 1 } })
+      update({ volley: { from, id: (s.volley?.id ?? 0) + 1 } })
       later(
         () =>
           update(
@@ -193,13 +194,13 @@ export function useBattle(quiz: Quiz) {
           ),
         volleyHit,
       )
-      drain(key, s[key], hp, end)
-      later(() => update({ myDamage: null, rivalDamage: null, shake: null }), end + 300)
+      drain(key, s[key], hp, volleyEnd)
+      later(() => update({ myDamage: null, rivalDamage: null, shake: null }), volleyEnd + 300)
       if (hp <= 0) {
         clearInterval(clock.current)
         round.current.ended = true
         update({ locked: true })
-        later(() => finish(mine ? 'win' : 'lose'), end + 700)
+        later(() => finish(mine ? 'win' : 'lose'), volleyEnd + 700)
       }
     }, delay)
   }

@@ -1,7 +1,8 @@
 import { AnimatePresence } from 'motion/react'
 import { useCallback, useEffect, useState } from 'react'
-import { Outlet } from 'react-router'
+import { Outlet, useLocation } from 'react-router'
 import { Intro } from '@/components/Intro'
+import { setTrack } from '@/lib/music'
 
 function fitToScreen() {
   const style = document.documentElement.style
@@ -19,6 +20,11 @@ export function AppShell() {
   const [intro, setIntro] = useState(true)
   const [introGone, setIntroGone] = useState(false)
   const finishIntro = useCallback(() => setIntro(false), [])
+  const { pathname } = useLocation()
+
+  useEffect(() => {
+    setTrack(pathname === '/versus' ? 'versus' : pathname === '/battle' ? 'battle' : 'menu')
+  }, [pathname])
 
   useEffect(() => {
     fitToScreen()

@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next'
 import { HeroArt } from '@/components/HeroArt'
 import { HpBar } from '@/components/HpBar'
 import { HEROES, type Pose } from '@/features/heroes'
-import { hpTextColor } from '@/lib/hp'
 import type { BattleState } from './useBattle'
 
 type ArenaProps = {
@@ -24,7 +23,7 @@ function HpReadout({ hp, className }: { hp: number; className?: string }) {
       )}
     >
       <span className="text-[9px] tracking-[.12em] text-label">HP</span>
-      <b className={cn('font-sans text-[17px] font-extrabold', hpTextColor(hp))}>{hp}</b> / 100
+      <b className="font-sans text-[17px] font-extrabold text-ink">{hp}</b> / 100
     </span>
   )
 }
@@ -153,7 +152,7 @@ export function Arena({ state, myHero, rivalHero, myName, rivalName }: ArenaProp
           <HpReadout hp={state.rivalHp} />
         </div>
         <div className="mt-2">
-          <HpBar hp={state.rivalHp} />
+          <HpBar hp={state.rivalHp} hero={rivalHero} neutral />
         </div>
         <p className="mt-1.5 font-mono text-[9px] leading-[1.4] font-semibold tracking-[.13em] text-label">
           {rivalStatus}
@@ -183,7 +182,7 @@ export function Arena({ state, myHero, rivalHero, myName, rivalName }: ArenaProp
           </span>
         </div>
         <div className="mt-2">
-          <HpBar hp={state.myHp} />
+          <HpBar hp={state.myHp} hero={myHero} neutral />
         </div>
         <p className="mt-1.5 text-right font-mono text-[9px] leading-[1.4] font-semibold tracking-[.13em] text-success">
           {myStatus}

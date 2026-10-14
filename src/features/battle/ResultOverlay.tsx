@@ -1,3 +1,4 @@
+import { cn } from 'cn'
 import { motion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -190,7 +191,12 @@ export function ResultOverlay({
 
       <div className="flex w-full flex-col gap-[9px]">
         {onRematch && (
-          <Button size="lg" disabled={rematchDisabled} onClick={onRematch} className="text-[17px]">
+          <Button
+            size="lg"
+            disabled={rematchDisabled}
+            onClick={onRematch}
+            className={cn('text-[17px]', !rematchDisabled && 'motion-safe:animate-pulse-cta')}
+          >
             {rematchLabel ?? t('result.playAgain')}
           </Button>
         )}

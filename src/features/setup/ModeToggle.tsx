@@ -1,6 +1,7 @@
 import { RadioGroup as RadioGroupPrimitive } from 'radix-ui'
 import { useTranslation } from 'react-i18next'
 import { RadioGroup } from '@/components/ui/radio-group'
+import { play } from '@/lib/sfx'
 import { useGame, type Mode } from '@/stores/game'
 
 const MODES = [
@@ -16,7 +17,10 @@ export function ModeToggle() {
     <RadioGroup
       aria-label={t('mode.label')}
       value={mode}
-      onValueChange={(value) => setMode(value as Mode)}
+      onValueChange={(value) => {
+        play('pick')
+        setMode(value as Mode)
+      }}
       className="flex gap-[9px]"
     >
       {MODES.map((m) => (

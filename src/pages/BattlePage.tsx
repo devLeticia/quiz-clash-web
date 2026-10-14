@@ -9,7 +9,8 @@ import { QuestionPanel } from '@/features/battle/QuestionPanel'
 import { ResultOverlay } from '@/features/battle/ResultOverlay'
 import { RivalLeftOverlay } from '@/features/battle/RivalLeftOverlay'
 import { type BattleState, useBattle, type Volley } from '@/features/battle/useBattle'
-import { fireVolley } from '@/features/battle/volley'
+import { useBattleSounds } from '@/features/battle/useBattleSounds'
+import { fireBeam } from '@/features/battle/volley'
 import {
   acceptRematch,
   failRematch,
@@ -44,6 +45,7 @@ export function BattleView({
   const { t } = useTranslation()
   const { myHero, rivalHero, myName, rivalName } = usePlayers()
   const fx = useRef<HTMLDivElement>(null)
+  useBattleSounds(state)
 
   const onVolley = useEffectEvent((volley: Volley) => {
     const layer = fx.current
@@ -56,7 +58,7 @@ export function BattleView({
       : view.querySelector('[data-hero="rival"]')
     const target = view.querySelector(mine ? '[data-hero="rival"]' : '[data-hero="me"]')
     if (source && target) {
-      fireVolley(layer, source, target, heroShot(mine ? myHero : rivalHero), volley.shots)
+      fireBeam(layer, source, target, heroShot(mine ? myHero : rivalHero))
     }
   })
 

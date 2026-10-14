@@ -2,6 +2,7 @@ import { cn } from 'cn'
 import { useDropzone } from 'react-dropzone'
 import { useTranslation } from 'react-i18next'
 import { Input } from '@/components/ui/input'
+import { play } from '@/lib/sfx'
 import { ACCEPTED_FILES, MAX_FILE_SIZE, materialError, useGame } from '@/stores/game'
 
 function formatSize(bytes: number) {
@@ -68,7 +69,9 @@ export function MaterialPicker() {
     noClick: !!file && !invalid,
     onDrop: (accepted, rejected) => {
       const dropped = accepted[0] ?? rejected[0]?.file
-      if (dropped) setMaterial({ type: 'file', file: dropped })
+      if (!dropped) return
+      play(accepted[0] ? 'pick' : 'wrong')
+      setMaterial({ type: 'file', file: dropped })
     },
   })
 

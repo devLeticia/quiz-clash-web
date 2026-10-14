@@ -1,5 +1,5 @@
 import { cn } from 'cn'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { Headline } from '@/components/Headline'
@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { leaveRoom, sendProfile, startMatch, useMe, useRoom } from '@/features/duel/room'
 import { HEROES, rivalHeroIndex } from '@/features/heroes'
+import { play } from '@/lib/sfx'
 import { useGame } from '@/stores/game'
 
 export function LobbyPage() {
@@ -25,6 +26,13 @@ export function LobbyPage() {
   const [starting, setStarting] = useState(false)
 
   const hostHero = me && !host ? rival?.hero : undefined
+
+  const rivalId = rival?.id
+  const lastRivalId = useRef(rivalId)
+  useEffect(() => {
+    if (host && rivalId && rivalId !== lastRivalId.current) play('rival-joined')
+    lastRivalId.current = rivalId
+  }, [host, rivalId])
 
   useEffect(() => {
     if (hostHero !== undefined) setHero(rivalHeroIndex(hostHero))

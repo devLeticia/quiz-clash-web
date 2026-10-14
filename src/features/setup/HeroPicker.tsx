@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { HeroBust } from '@/components/HeroBust'
 import { RadioGroup } from '@/components/ui/radio-group'
 import { HEROES, MACHINE_HERO } from '@/features/heroes'
+import { play } from '@/lib/sfx'
 import { useGame } from '@/stores/game'
 
 export function HeroPicker() {
@@ -14,7 +15,10 @@ export function HeroPicker() {
     <RadioGroup
       aria-label={t('home.chooseHero')}
       value={String(hero)}
-      onValueChange={(value) => setHero(Number(value))}
+      onValueChange={(value) => {
+        play('pick')
+        setHero(Number(value))
+      }}
       className="mx-[22px] mt-9 flex h-32 w-auto flex-none gap-5"
     >
       {HEROES.slice(0, MACHINE_HERO).map((h, index) => {
