@@ -18,8 +18,8 @@
   --color-slot: #f3f2ee;
   --color-slot-ink: #8a8a82;
   --color-track: #d8d4cb;
-  --color-success: #1f7a6c;
-  --color-success-light: #2a9483;
+  --color-success: #15803d;
+  --color-success-light: #16a34a;
   --color-warning: #c08416;
   --color-warning-ink: #8a5c00;
   --color-danger: #cc1f4a;
@@ -43,7 +43,58 @@
   --animate-fade-up: qc-fade-up 0.5s ease both;
   --animate-hero-in: qc-hero-in 0.8s var(--ease-out-soft) both;
   --animate-hero-in-right: qc-hero-in-right 0.8s var(--ease-out-soft) both;
+  --animate-word-slam: qc-word-slam 0.6s var(--ease-out-soft) both;
+  --animate-rise-in: qc-rise-in 0.5s var(--ease-out-soft) both;
+  --animate-logo-in: qc-logo-in 0.7s var(--ease-out-soft) both;
+  --animate-pulse-cta: qc-pulse-cta 1.6s ease-in-out infinite;
+  --animate-shine: qc-shine 4.5s ease-in-out infinite;
+  --animate-hp-pulse: qc-hp-pulse 0.9s ease-in-out infinite;
+  --animate-option-flash: qc-option-flash 0.9s ease-in-out;
+  --animate-reveal-flash: qc-reveal-flash 0.9s ease-in-out;
 
+  @keyframes qc-shine {
+    from {
+      transform: translateX(-100%);
+    }
+    33%,
+    to {
+      transform: translateX(300%);
+    }
+  }
+  @keyframes qc-hp-pulse {
+    50% {
+      opacity: 0.5;
+    }
+  }
+  @keyframes qc-option-flash {
+    from,
+    33%,
+    66%,
+    to {
+      background-color: var(--color-success);
+      color: #fff;
+    }
+    16%,
+    50%,
+    83% {
+      background-color: var(--color-surface);
+      color: var(--color-ink);
+    }
+  }
+
+  @keyframes qc-reveal-flash {
+    16%,
+    50%,
+    83% {
+      background-color: var(--color-success);
+      color: #fff;
+    }
+    33%,
+    66% {
+      background-color: var(--color-surface);
+      color: var(--color-success);
+    }
+  }
   @keyframes qc-spin {
     to {
       transform: rotate(360deg);
@@ -85,6 +136,43 @@
     from {
       opacity: 0;
       transform: translateX(-105%);
+    }
+  }
+  @keyframes qc-word-slam {
+    0% {
+      opacity: 0;
+      transform: translateY(-70%) scale(1.8) rotate(-8deg);
+    }
+    55% {
+      opacity: 1;
+      transform: translateY(6%) scale(0.92) rotate(2deg);
+    }
+    100% {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes qc-rise-in {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+  @keyframes qc-logo-in {
+    from {
+      opacity: 0;
+      transform: scale(0.8);
+    }
+  }
+  @keyframes qc-pulse-cta {
+    0%,
+    100% {
+      transform: scale(1);
+      box-shadow: 0 0 0 0 rgb(27 27 32 / 0.35);
+    }
+    50% {
+      transform: scale(1.025);
+      box-shadow: 0 0 0 10px rgb(27 27 32 / 0);
     }
   }
   @keyframes qc-hero-in-right {

@@ -93,7 +93,7 @@ export function JoinPage() {
 
       <div className="flex flex-none flex-col gap-[9px] px-[22px] pb-[22px]">
         {error && <p className="text-center text-[13px] leading-[1.35] text-danger">{t(error)}</p>}
-        <Button disabled={code.length < CODE_LENGTH || joining} onClick={join}>
+        <Button disabled={code.length < CODE_LENGTH || !nickname.trim() || joining} onClick={join}>
           {joining ? t('join.joining') : t('join.enter')}
         </Button>
       </div>

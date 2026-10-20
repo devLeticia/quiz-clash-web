@@ -1,7 +1,8 @@
 import { cn } from 'cn'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
+import { Headline } from '@/components/Headline'
 import { LobbyAvatar } from '@/components/LobbyAvatar'
 import { Screen } from '@/components/Screen'
 import { TopBar } from '@/components/TopBar'
@@ -9,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { leaveRoom, sendProfile, startMatch, useMe, useRoom } from '@/features/duel/room'
 import { HEROES, rivalHeroIndex } from '@/features/heroes'
+import { play } from '@/lib/sfx'
 import { useGame } from '@/stores/game'
 
 export function LobbyPage() {
@@ -18,10 +20,19 @@ export function LobbyPage() {
   const { code, startsAt, closed } = useRoom()
   const { me, rival } = useMe()
   const host = me?.host ?? false
+  const meReady = host || !!nickname.trim()
+  const rivalReady = !!rival && (rival.host || !!rival.nickname.trim())
   const [copied, setCopied] = useState<'code' | 'link' | null>(null)
   const [starting, setStarting] = useState(false)
 
   const hostHero = me && !host ? rival?.hero : undefined
+
+  const rivalId = rival?.id
+  const lastRivalId = useRef(rivalId)
+  useEffect(() => {
+    if (host && rivalId && rivalId !== lastRivalId.current) play('rival-joined')
+    lastRivalId.current = rivalId
+  }, [host, rivalId])
 
   useEffect(() => {
     if (hostHero !== undefined) setHero(rivalHeroIndex(hostHero))
@@ -80,6 +91,8 @@ export function LobbyPage() {
         right={t('lobby.title')}
       />
 
+      <Headline text={t(host ? 'lobby.headline' : 'lobby.guestHeadline')} />
+
       <div className="flex min-h-0 flex-1 flex-col justify-center gap-[18px] px-[22px]">
         <div className="rounded-2xl border border-line bg-surface p-[22px] text-center">
           <p className="font-mono text-[9px] leading-none font-semibold tracking-[.2em] text-label">
@@ -115,8 +128,13 @@ export function LobbyPage() {
                 {t(host ? 'lobby.host' : 'lobby.youGuest', { hero: HEROES[hero].short })}
               </p>
             </div>
-            <span className="font-mono text-[9px] leading-none font-semibold tracking-[.12em] text-success-light">
-              {t('lobby.ready')}
+            <span
+              className={cn(
+                'font-mono text-[9px] leading-none font-semibold tracking-[.12em]',
+                meReady ? 'text-success-light' : 'text-faint',
+              )}
+            >
+              {meReady ? t('lobby.ready') : '· · ·'}
             </span>
           </div>
 
@@ -144,10 +162,10 @@ export function LobbyPage() {
             <span
               className={cn(
                 'font-mono text-[9px] leading-none font-semibold tracking-[.12em]',
-                rival ? 'text-success-light' : 'text-faint',
+                rivalReady ? 'text-success-light' : 'text-faint',
               )}
             >
-              {rival ? t('lobby.ready') : '· · ·'}
+              {rivalReady ? t('lobby.ready') : '· · ·'}
             </span>
           </div>
         </div>
@@ -155,8 +173,16 @@ export function LobbyPage() {
 
       <div className="flex-none px-[22px] pb-[22px]">
         {host ? (
-          <Button disabled={!rival || starting} onClick={start}>
-            {rival ? t('lobby.toArena') : t('lobby.waitingRival')}
+          <Button
+            disabled={!rivalReady || starting}
+            onClick={start}
+            className={cn(rivalReady && !starting && 'motion-safe:animate-pulse-cta')}
+          >
+            {rivalReady
+              ? t('lobby.toArena')
+              : rival
+                ? t('lobby.waitingRivalName')
+                : t('lobby.waitingRival')}
           </Button>
         ) : (
           <Button disabled>{t('lobby.waitingHost')}</Button>

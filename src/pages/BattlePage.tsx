@@ -9,7 +9,8 @@ import { QuestionPanel } from '@/features/battle/QuestionPanel'
 import { ResultOverlay } from '@/features/battle/ResultOverlay'
 import { RivalLeftOverlay } from '@/features/battle/RivalLeftOverlay'
 import { type BattleState, useBattle, type Volley } from '@/features/battle/useBattle'
-import { fireVolley } from '@/features/battle/volley'
+import { useBattleSounds } from '@/features/battle/useBattleSounds'
+import { fireBeam } from '@/features/battle/volley'
 import {
   acceptRematch,
   failRematch,
@@ -22,7 +23,8 @@ import {
 import { useDuelBattle } from '@/features/duel/useDuelBattle'
 import { HEROES, heroShot } from '@/features/heroes'
 import type { Question } from '@/lib/api'
-import { generateQuiz, materialLabel, useGame, usePlayers } from '@/stores/game'
+import { play } from '@/lib/sfx'
+import { materialLabel, rematchQuiz, useGame, usePlayers } from '@/stores/game'
 
 type BattleViewProps = {
   state: BattleState
@@ -44,6 +46,7 @@ export function BattleView({
   const { t } = useTranslation()
   const { myHero, rivalHero, myName, rivalName } = usePlayers()
   const fx = useRef<HTMLDivElement>(null)
+  useBattleSounds(state)
 
   const onVolley = useEffectEvent((volley: Volley) => {
     const layer = fx.current
@@ -56,7 +59,7 @@ export function BattleView({
       : view.querySelector('[data-hero="rival"]')
     const target = view.querySelector(mine ? '[data-hero="rival"]' : '[data-hero="me"]')
     if (source && target) {
-      fireVolley(layer, source, target, heroShot(mine ? myHero : rivalHero), volley.shots)
+      fireBeam(layer, source, target, heroShot(mine ? myHero : rivalHero))
     }
   })
 
@@ -64,8 +67,10 @@ export function BattleView({
     if (state.volley) onVolley(state.volley)
   }, [state.volley])
 
+  if (state.result) return overlay
+
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <div className="relative flex min-h-0 flex-1 flex-col">
       <TopBar
         left={
           <span>
@@ -99,8 +104,6 @@ export function BattleView({
         myShort={HEROES[myHero].short}
         rivalShort={HEROES[rivalHero].short}
       />
-
-      {state.result && overlay}
     </div>
   )
 }
@@ -108,10 +111,21 @@ export function BattleView({
 function SoloBattle() {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const { quiz, material, reset } = useGame()
-  const { myName, rivalName } = usePlayers()
-  const { state, question, total, pick } = useBattle(quiz!, myName, rivalName)
+  const { quiz, material, reset, setQuiz } = useGame()
+  const { state, question, total, pick } = useBattle(quiz!)
   const [startedAt] = useState(() => Date.now())
+  const [rematching, setRematching] = useState(false)
+
+  function rematch() {
+    setRematching(true)
+    rematchQuiz(quiz, material!).then(
+      (next) => {
+        setQuiz(next)
+        navigate('/versus')
+      },
+      () => navigate('/generating'),
+    )
+  }
 
   function newQuiz() {
     reset()
@@ -130,7 +144,9 @@ function SoloBattle() {
           state={state}
           topic={materialLabel(material)}
           startedAt={startedAt}
-          onRematch={() => navigate('/generating')}
+          rematchLabel={rematching ? t('result.generating') : undefined}
+          rematchDisabled={rematching}
+          onRematch={rematch}
           onNewQuiz={newQuiz}
         />
       }
@@ -141,11 +157,11 @@ function SoloBattle() {
 function DuelBattle() {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const { material, reset, setQuiz } = useGame()
+  const { quiz, material, reset, setQuiz } = useGame()
   const { code, title, total, startsAt, rematch, rematchBy, opponentLeft, myId } = useRoom()
   const { me } = useMe()
-  const { myName, rivalName } = usePlayers()
-  const { state, question, pick, reason } = useDuelBattle(myName, rivalName)
+  const { rivalName } = usePlayers()
+  const { state, question, pick, reason } = useDuelBattle()
   const [startedAt] = useState(() => Date.now())
   const [claimed, setClaimed] = useState(false)
   const matchStartsAt = useRef(startsAt)
@@ -159,7 +175,7 @@ function DuelBattle() {
   useEffect(() => {
     if (rematch !== 'generating' || !host || !material || generating.current) return
     generating.current = true
-    generateQuiz(material).then(
+    rematchQuiz(quiz, material).then(
       (quiz) => {
         setQuiz(quiz)
         sendRematchQuiz(quiz.id, quiz.token)
@@ -169,13 +185,19 @@ function DuelBattle() {
         failRematch()
       },
     )
-  }, [rematch, host, material, setQuiz])
+  }, [rematch, host, quiz, material, setQuiz])
 
   function newQuiz() {
     leaveRoom()
     reset()
     navigate('/')
   }
+
+  const rivalAsked = rematch === 'requested' && rematchBy !== myId
+
+  useEffect(() => {
+    if (rivalAsked) play('toast')
+  }, [rivalAsked])
 
   const canRequest = state.result !== 'win'
   const rematchButton =
@@ -215,6 +237,11 @@ function DuelBattle() {
             startedAt={startedAt}
             forfeit={reason === 'forfeit'}
             note={reason === 'disconnected' ? t('result.disconnected') : undefined}
+            notice={
+              rivalAsked && rematchButton
+                ? t('result.rivalWantsRematch', { name: rivalName })
+                : undefined
+            }
             rematchLabel={rematchButton?.label}
             rematchDisabled={rematchButton?.disabled}
             onRematch={rematchButton ? (rematchButton.onClick ?? (() => {})) : undefined}

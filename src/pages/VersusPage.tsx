@@ -2,6 +2,7 @@ import { cn } from 'cn'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
+import { Headline } from '@/components/Headline'
 import { HeroBust } from '@/components/HeroBust'
 import { HpBar } from '@/components/HpBar'
 import { Screen } from '@/components/Screen'
@@ -9,6 +10,7 @@ import { TopBar } from '@/components/TopBar'
 import { Button } from '@/components/ui/button'
 import { BATTLE_CONFIG } from '@/features/battle/config'
 import { serverNow, useRoom } from '@/features/duel/room'
+import { play } from '@/lib/sfx'
 import { materialLabel, useGame, usePlayers } from '@/stores/game'
 
 function Fighter({
@@ -41,7 +43,7 @@ function Fighter({
           {name}
         </p>
         <div className="mt-[10px]">
-          <HpBar hp={100} fillClassName="bg-ink" />
+          <HpBar hp={100} hero={hero} offset={mirrored} />
         </div>
         <p className="mt-1.5 font-mono text-[10px] leading-none font-semibold tracking-[.1em] text-data">
           HP 100 / 100
@@ -65,6 +67,10 @@ function Countdown({ startsAt }: { startsAt: number }) {
     return () => clearInterval(timer)
   }, [startsAt, navigate])
 
+  useEffect(() => {
+    if (seconds > 0 && seconds <= 3) play('tick')
+  }, [seconds])
+
   return <Button disabled>{t('versus.startsIn', { seconds: Math.max(0, seconds) })}</Button>
 }
 
@@ -75,12 +81,23 @@ export function VersusPage() {
   const { code, title, total, startsAt } = useRoom()
   const { duel, myHero, rivalHero, myName, rivalName } = usePlayers()
 
+  useEffect(() => {
+    const timers = [
+      setTimeout(() => play('hero-enter-1'), 150),
+      setTimeout(() => play('hero-enter-2'), 550),
+      setTimeout(() => play('versus'), 1050),
+    ]
+    return () => timers.forEach(clearTimeout)
+  }, [])
+
   return (
     <Screen>
       <TopBar
-        left={<span>{duel ? t('versus.duel', { code }) : t('versus.solo')}</span>}
+        left={<span>{duel ? t('versus.duel', { code }) : t('battle.vsMachine')}</span>}
         right={t('versus.matchFound')}
       />
+
+      <Headline text={t('versus.headline')} />
 
       <div className="flex min-h-0 flex-1 flex-col justify-center gap-3 px-[22px]">
         <Fighter
@@ -114,11 +131,33 @@ export function VersusPage() {
         {quiz?.warning && (
           <p className="text-center text-[13px] leading-[1.35] text-label-2">{quiz.warning}</p>
         )}
-        <p className="text-center text-[13px] leading-[1.35] text-label-2">{t('versus.hint')}</p>
+        <div className="flex animate-fade-up items-start gap-3 rounded-2xl border border-line bg-white px-3.5 py-3 [animation-delay:1.6s]">
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden
+            className="mt-px flex-none text-ink"
+          >
+            <path d="M9 18h6" />
+            <path d="M10 22h4" />
+            <path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14" />
+          </svg>
+          <p className="min-w-0 flex-1 text-[15px] leading-[1.3] font-semibold tracking-[-.01em] text-ink">
+            {t('versus.hint')}
+          </p>
+        </div>
         {duel && startsAt ? (
           <Countdown startsAt={startsAt} />
         ) : (
-          <Button onClick={() => navigate('/battle')}>{t('versus.begin')}</Button>
+          <Button onClick={() => navigate('/battle')} className="motion-safe:animate-pulse-cta">
+            {t('versus.begin')}
+          </Button>
         )}
       </div>
     </Screen>
