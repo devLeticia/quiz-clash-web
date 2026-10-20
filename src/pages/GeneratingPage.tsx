@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { Screen } from '@/components/Screen'
+import { StarSpinner } from '@/components/StarSpinner'
 import { Button } from '@/components/ui/button'
 import { connectRoom } from '@/features/duel/room'
 import { createRoom, errorKey, QUESTION_COUNT } from '@/lib/api'
@@ -113,16 +114,18 @@ export function GeneratingPage() {
                 !done && !active && 'opacity-40',
               )}
             >
-              <span
-                className={cn(
-                  'flex size-[26px] flex-none items-center justify-center rounded-full border font-mono text-xs leading-none font-semibold transition-colors duration-300',
-                  done
-                    ? 'border-success bg-success text-white'
-                    : 'border-line-2 bg-surface text-label',
-                )}
-              >
-                {done ? '✓' : active ? '›' : '·'}
-              </span>
+              {active ? (
+                <StarSpinner className="size-[26px] flex-none text-ink" />
+              ) : (
+                <span
+                  className={cn(
+                    'flex size-[26px] flex-none items-center justify-center rounded-full border font-mono text-xs leading-none font-semibold transition-colors duration-300',
+                    done ? 'border-ink bg-ink text-white' : 'border-line-2 bg-surface text-label',
+                  )}
+                >
+                  {done ? '✓' : '·'}
+                </span>
+              )}
               <span
                 className={cn(
                   'text-base',
