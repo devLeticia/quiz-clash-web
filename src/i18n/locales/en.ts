@@ -142,6 +142,10 @@ export const en = {
     claim: 'Claim victory',
     leave: 'Leave match',
   },
+  footer: {
+    rights: '© {{year}} QUIZ CLASH · ALL RIGHTS RESERVED',
+    createdBy: 'CREATED BY',
+  },
   errors: {
     fileTooLarge: 'File too large (max 20 MB)',
     unsupportedFile: 'Unsupported file type',

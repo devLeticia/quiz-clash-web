@@ -144,6 +144,10 @@ export const pt: typeof en = {
     claim: 'Reivindicar vitória',
     leave: 'Sair da partida',
   },
+  footer: {
+    rights: '© {{year}} QUIZ CLASH · TODOS OS DIREITOS RESERVADOS',
+    createdBy: 'CRIADO POR',
+  },
   errors: {
     fileTooLarge: 'Arquivo grande demais (máx. 20 MB)',
     unsupportedFile: 'Tipo de arquivo não suportado',

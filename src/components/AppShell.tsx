@@ -2,8 +2,11 @@ import { AnimatePresence } from 'motion/react'
 import { useCallback, useEffect, useState } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import { AppHeader } from '@/components/AppHeader'
+import { Footer } from '@/components/Footer'
 import { Intro } from '@/components/Intro'
 import { setTrack } from '@/lib/music'
+
+const GAME_ROUTES = ['/versus', '/battle', '/generating']
 
 function fitToScreen() {
   const style = document.documentElement.style
@@ -37,6 +40,7 @@ export function AppShell() {
     <div className="relative flex min-h-(--qc-h) w-[min(390px,100vw)] flex-none [zoom:var(--qc-zoom)] flex-col bg-bg text-ink">
       <AppHeader intro={!introGone} />
       <Outlet context={{ intro: !introGone }} />
+      {introGone && !GAME_ROUTES.includes(pathname) && <Footer />}
       <AnimatePresence onExitComplete={() => setIntroGone(true)}>
         {intro && <Intro onDone={finishIntro} />}
       </AnimatePresence>
