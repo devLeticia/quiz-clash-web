@@ -3,8 +3,8 @@ import { useSettings } from '@/stores/settings'
 const VOLUME = {
   click: 0.5,
   select: 0.6,
-  reveal: 0.45,
-  round: 1,
+  reveal: 0.05,
+  round: 0.4,
   question: 0.6,
   tick: 0.5,
   correct: 0.6,
