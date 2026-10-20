@@ -131,6 +131,7 @@ export const en = {
     requestRematch: 'Ask for a rematch',
     rematchRequested: 'Rematch requested…',
     acceptRematch: 'Accept rematch',
+    rivalWantsRematch: '{{name}} wants a rematch!',
     rematchFailed: 'Rematch failed. Try again',
     generating: 'Building a new quiz…',
   },

@@ -133,6 +133,7 @@ export const es: typeof en = {
     requestRematch: 'Pedir revancha',
     rematchRequested: 'Revancha pedida…',
     acceptRematch: 'Aceptar revancha',
+    rivalWantsRematch: '¡{{name}} quiere una revancha!',
     rematchFailed: 'La revancha falló. Inténtalo de nuevo',
     generating: 'Armando un nuevo quiz…',
   },

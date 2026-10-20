@@ -15,6 +15,7 @@ type ResultOverlayProps = {
   startedAt: number
   forfeit?: boolean
   note?: string
+  notice?: string
   rematchLabel?: string
   rematchDisabled?: boolean
   onRematch?: () => void
@@ -43,6 +44,7 @@ export function ResultOverlay({
   startedAt,
   forfeit,
   note,
+  notice,
   rematchLabel,
   rematchDisabled,
   onRematch,
@@ -97,7 +99,7 @@ export function ResultOverlay({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.4 }}
-      className="absolute inset-0 z-5 flex flex-col items-center justify-center gap-4 bg-[rgb(246_245_242/.93)] px-[30px] backdrop-blur-[3px]"
+      className="flex flex-1 flex-col items-center justify-center gap-4 px-[30px]"
     >
       <div className="mb-1.5 flex max-w-full flex-col items-center gap-[10px]">
         <h1 className="text-[46px] leading-none font-extrabold tracking-[-.03em]">
@@ -190,6 +192,16 @@ export function ResultOverlay({
       </div>
 
       <div className="flex w-full flex-col gap-[9px]">
+        {notice && (
+          <motion.p
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3 }}
+            className="text-center text-sm font-semibold text-ink"
+          >
+            {notice}
+          </motion.p>
+        )}
         {onRematch && (
           <Button
             size="lg"

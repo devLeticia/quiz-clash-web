@@ -23,6 +23,7 @@ import {
 import { useDuelBattle } from '@/features/duel/useDuelBattle'
 import { HEROES, heroShot } from '@/features/heroes'
 import type { Question } from '@/lib/api'
+import { play } from '@/lib/sfx'
 import { materialLabel, rematchQuiz, useGame, usePlayers } from '@/stores/game'
 
 type BattleViewProps = {
@@ -66,8 +67,10 @@ export function BattleView({
     if (state.volley) onVolley(state.volley)
   }, [state.volley])
 
+  if (state.result) return overlay
+
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <div className="relative flex min-h-0 flex-1 flex-col">
       <TopBar
         left={
           <span>
@@ -101,8 +104,6 @@ export function BattleView({
         myShort={HEROES[myHero].short}
         rivalShort={HEROES[rivalHero].short}
       />
-
-      {state.result && overlay}
     </div>
   )
 }
@@ -192,6 +193,12 @@ function DuelBattle() {
     navigate('/')
   }
 
+  const rivalAsked = rematch === 'requested' && rematchBy !== myId
+
+  useEffect(() => {
+    if (rivalAsked) play('toast')
+  }, [rivalAsked])
+
   const canRequest = state.result !== 'win'
   const rematchButton =
     opponentLeft || reason === 'forfeit' || reason === 'disconnected'
@@ -230,6 +237,11 @@ function DuelBattle() {
             startedAt={startedAt}
             forfeit={reason === 'forfeit'}
             note={reason === 'disconnected' ? t('result.disconnected') : undefined}
+            notice={
+              rivalAsked && rematchButton
+                ? t('result.rivalWantsRematch', { name: rivalName })
+                : undefined
+            }
             rematchLabel={rematchButton?.label}
             rematchDisabled={rematchButton?.disabled}
             onRematch={rematchButton ? (rematchButton.onClick ?? (() => {})) : undefined}
