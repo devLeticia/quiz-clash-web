@@ -7,8 +7,6 @@ import { Button } from '@/components/ui/button'
 import { leaveRoom } from '@/features/duel/room'
 import { HeroPicker } from '@/features/setup/HeroPicker'
 import { MaterialPicker } from '@/features/setup/MaterialPicker'
-import { LanguagePicker } from '@/features/settings/LanguagePicker'
-import { SoundToggles } from '@/features/settings/SoundToggles'
 import { ModeToggle } from '@/features/setup/ModeToggle'
 import { hasMaterial, useGame } from '@/stores/game'
 
@@ -44,18 +42,6 @@ export function HomePage() {
 
   return (
     <Screen>
-      <header className="flex flex-none items-start gap-1 px-[22px] pt-[22px]">
-        <div {...enter(1, 'flex min-w-0 flex-1 justify-start')}>
-          <SoundToggles />
-        </div>
-        <h1 {...enter(0, 'flex-none', 'motion-safe:animate-logo-in')}>
-          <img src="/logos/logo-horizontal.svg" alt="Quiz Clash" className="h-auto w-[200px]" />
-        </h1>
-        <div {...enter(1, 'flex min-w-0 flex-1 justify-end')}>
-          <LanguagePicker />
-        </div>
-      </header>
-
       <div {...enter(2, 'flex-none')}>
         <div className="mx-[22px] mt-3.5">
           <Step number="01">{t('home.chooseHero')}</Step>

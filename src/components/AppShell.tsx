@@ -1,6 +1,7 @@
 import { AnimatePresence } from 'motion/react'
 import { useCallback, useEffect, useState } from 'react'
 import { Outlet, useLocation } from 'react-router'
+import { AppHeader } from '@/components/AppHeader'
 import { Intro } from '@/components/Intro'
 import { setTrack } from '@/lib/music'
 
@@ -33,7 +34,8 @@ export function AppShell() {
   }, [])
 
   return (
-    <div className="relative flex h-(--qc-h) w-[min(390px,100vw)] flex-none [zoom:var(--qc-zoom)] flex-col bg-bg text-ink">
+    <div className="relative flex min-h-(--qc-h) w-[min(390px,100vw)] flex-none [zoom:var(--qc-zoom)] flex-col bg-bg text-ink">
+      <AppHeader intro={!introGone} />
       <Outlet context={{ intro: !introGone }} />
       <AnimatePresence onExitComplete={() => setIntroGone(true)}>
         {intro && <Intro onDone={finishIntro} />}
