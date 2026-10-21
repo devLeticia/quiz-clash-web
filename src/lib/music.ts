@@ -1,7 +1,5 @@
 import { useSettings } from '@/stores/settings'
 
-const VOLUME = 0.1
-
 const tracks = {
   menu: new Audio('/music/menu.mp3'),
   versus: new Audio('/music/versus.mp3'),
@@ -11,9 +9,16 @@ const tracks = {
 
 export type Track = keyof typeof tracks
 
-for (const audio of Object.values(tracks)) {
+const volumes: Record<Track, number> = {
+  menu: 0.1,
+  versus: 0.1,
+  battle: 0.03,
+  result: 0.1,
+}
+
+for (const [name, audio] of Object.entries(tracks)) {
   audio.loop = true
-  audio.volume = VOLUME
+  audio.volume = volumes[name as Track]
 }
 
 let current: Track = 'menu'
@@ -37,7 +42,7 @@ export function setTrack(track: Track) {
 export function duckMusic(ducked: boolean) {
   const audio = tracks[current]
   const from = audio.volume
-  const to = ducked ? VOLUME * 0.4 : VOLUME
+  const to = ducked ? volumes[current] * 0.4 : volumes[current]
   const startedAt = performance.now()
   cancelAnimationFrame(fade)
   const step = (now: number) => {
